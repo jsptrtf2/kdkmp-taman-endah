@@ -1,4 +1,4 @@
-const API_URL = 'TEMPEL_URL_WEB_APP_EXEC_DI_SINI'; // <-- Contoh: https://script.google.com/macros/s/AKfycb.../exec
+const API_URL = 'https://script.google.com/macros/s/AKfycbxTeUYv87gQH9PyDxJyEjZD829avSGEkUdkMoaS62xN_PPExWYHf0edm_hfFGBT3w39xQ/exec'; // <-- Contoh: https://script.google.com/macros/s/AKfycb.../exec
 const WA_ADMIN = '62895704144149'; // <-- Ganti dengan nomor WhatsApp Anda
 const LOGO_URL = 'https://jsptrtf2.github.io/kdkmp-taman-endah/foto/logo_kdkmp.png';
 const PER_PAGE = 12;
