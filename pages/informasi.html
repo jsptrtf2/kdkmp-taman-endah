@@ -1,0 +1,55 @@
+<div class="page-header-band">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="#beranda" onclick="navigateTo('beranda'); return false;">Beranda</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Informasi</span>
+    </nav>
+    <h1 class="page-title">Informasi &amp; Kegiatan</h1>
+    <p class="page-subtitle">Pusat pengumuman resmi, berita kegiatan, dokumentasi, informasi produk baru, program, dan agenda koperasi.</p>
+  </div>
+</div>
+
+<div class="container section-block editorial-layout">
+  <div class="editorial-main">
+    <div id="infoFilterTabs" class="info-tabs" role="tablist" aria-label="Kategori informasi"></div>
+    <div id="infoContentArea"></div>
+  </div>
+
+  <aside class="editorial-aside" aria-label="Saluran informasi resmi">
+    <div class="identity-panel">
+      <div class="identity-panel-head">
+        <span class="icon-slot" data-icon="phone"></span>
+        <h3>Saluran Informasi Resmi</h3>
+      </div>
+      <p class="aside-desc">Untuk pertanyaan terkait keanggotaan, operasional gerai, maupun informasi kegiatan resmi, silakan hubungi pengurus melalui saluran berikut:</p>
+      <dl class="spec-list">
+        <div class="spec-row">
+          <dt>Email</dt>
+          <dd>
+            <a href="mailto:kopdesmerahputihtamanendah@gmail.com" class="break-link">kopdesmerahputihtamanendah@gmail.com</a>
+            <button type="button" class="copy-inline-btn" onclick="salinEmailResmi()">Salin email</button>
+          </dd>
+        </div>
+        <div class="spec-row">
+          <dt>WhatsApp Admin</dt>
+          <dd><button type="button" class="text-btn-link" onclick="bukaWA()">+62 895-7041-44149</button></dd>
+        </div>
+        <div class="spec-row">
+          <dt>Alamat</dt>
+          <dd>Jl. Pardi Sumarto, Desa Taman Endah, Kec. Purbolinggo, Kab. Lampung Timur, Lampung 34192</dd>
+        </div>
+        <div class="spec-row">
+          <dt>Jam Gerai</dt>
+          <dd>Setiap Hari, 08.00 – 16.00 WIB</dd>
+        </div>
+      </dl>
+      <div class="identity-panel-actions">
+        <button type="button" class="btn btn-primary btn-block" onclick="bukaWA()">
+          <span class="icon-slot" data-icon="message-circle"></span>
+          Hubungi via WhatsApp
+        </button>
+      </div>
+    </div>
+  </aside>
+</div>
