@@ -2227,3 +2227,19 @@ button.secondary-btn { height: 44px; padding: 0 18px; border: 1px solid var(--bo
   display: block;
   border-radius: inherit;
 }
+
+/* Kartu posisi Operasional yang masih Coming Soon */
+.team-card.is-coming-soon {
+  border-style: dashed;
+  background: #f8fafc;
+}
+
+.team-card.is-coming-soon .team-avatar {
+  background: #e2e8f0;
+  color: #64748b;
+}
+
+.team-name.coming-soon-text {
+  color: #64748b;
+  font-style: italic;
+}
