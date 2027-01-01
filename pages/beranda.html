@@ -1,0 +1,143 @@
+<!-- HERO SECTION -->
+<div class="hero-band">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow">Koperasi Desa Merah Putih &bull; Lampung Timur</p>
+      <h1 class="hero-title">Membangun Ekonomi Desa Bersama Koperasi</h1>
+      <p class="hero-desc">
+        KDKMP Taman Endah hadir sebagai wadah ekonomi kolektif masyarakat Desa Taman Endah untuk memperkuat akses kebutuhan pokok, transparansi layanan usaha, dan pengembangan potensi desa secara terorganisasi.
+      </p>
+      <div class="hero-cta">
+        <button type="button" class="btn btn-primary" onclick="navigateTo('produk')">
+          Lihat Produk
+          <span class="icon-slot" data-icon="arrow-right"></span>
+        </button>
+        <button type="button" class="btn btn-outline" onclick="navigateTo('profil')">
+          Profil Koperasi
+        </button>
+      </div>
+    </div>
+
+    <aside class="hero-card" aria-label="Ringkasan identitas koperasi">
+      <div class="hero-card-top">
+        <div class="hero-logo-wrap">
+          <img src="foto/logo_kdkmp.png" alt="Logo Koperasi Desa Merah Putih Taman Endah" width="64" height="64" onerror="this.style.display='none'">
+        </div>
+        <div>
+          <div class="hero-card-kicker">Identitas Resmi</div>
+          <div class="hero-card-name">Koperasi Desa Merah Putih Taman Endah</div>
+        </div>
+      </div>
+      <dl class="hero-card-list">
+        <div class="hero-dl-row">
+          <dt>Nomor AHU</dt>
+          <dd class="mono-text">AHU-0061834.AH.01.29.TAHUN 2025</dd>
+        </div>
+        <div class="hero-dl-row">
+          <dt>Lokasi</dt>
+          <dd>Desa Taman Endah, Kec. Purbolinggo, Lampung Timur</dd>
+        </div>
+        <div class="hero-dl-row">
+          <dt>Jam Gerai</dt>
+          <dd>Setiap hari, 08.00 – 16.00 WIB</dd>
+        </div>
+      </dl>
+      <div class="hero-card-foot">
+        <span id="berandaStatusText" class="hero-status-inline">Memeriksa jam operasional...</span>
+        <a href="#unit-usaha" class="text-link-sm" onclick="navigateTo('unit-usaha'); return false;">Lihat Unit Usaha &rarr;</a>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- STATISTIK KOPERASI -->
+<div class="container section-block stats-strip-wrap">
+  <div class="kpi-strip" aria-label="Statistik utama koperasi">
+    <div class="kpi-card">
+      <div class="kpi-icon"><span class="icon-slot" data-icon="users"></span></div>
+      <div class="kpi-body">
+        <div class="kpi-val">183</div>
+        <div class="kpi-label">Anggota Koperasi</div>
+        <div class="kpi-note">Tercatat aktif (orang)</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon"><span class="icon-slot" data-icon="layers"></span></div>
+      <div class="kpi-body">
+        <div class="kpi-val">6</div>
+        <div class="kpi-label">Unit Usaha</div>
+        <div class="kpi-note">1 berjalan &bull; 5 persiapan</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon"><span class="icon-slot" data-icon="package"></span></div>
+      <div class="kpi-body">
+        <div class="kpi-val" id="statProdukTotal">&mdash;</div>
+        <div class="kpi-label">Produk di Katalog</div>
+        <div class="kpi-note" id="statProdukTersedia">Memuat data stok...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- KATEGORI PRODUK UNGGULAN -->
+<div class="container section-block">
+  <div class="section-head">
+    <div>
+      <h2 class="section-title">Kategori Produk</h2>
+      <p class="section-sub">Telusuri ketersediaan barang kebutuhan pokok berdasarkan kategori gerai.</p>
+    </div>
+    <button type="button" class="btn-link" onclick="navigateTo('produk')">
+      Buka Katalog <span class="icon-slot" data-icon="chevron-right"></span>
+    </button>
+  </div>
+  <div id="berandaKategoriGrid" class="category-grid"></div>
+</div>
+
+<!-- PRODUK UNGGULAN / TERBARU -->
+<div class="section-surface-band">
+  <div class="container section-block">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">Produk di Gerai</h2>
+        <p class="section-sub">Harga dan stok tersinkronisasi langsung dari data Gerai Sembako KDKMP.</p>
+      </div>
+      <button type="button" class="btn-link" onclick="navigateTo('produk')">
+        Lihat Semua Produk <span class="icon-slot" data-icon="chevron-right"></span>
+      </button>
+    </div>
+    <div id="berandaProdukGrid" class="product-grid" aria-busy="true"></div>
+  </div>
+</div>
+
+<!-- PENGENALAN UNIT USAHA -->
+<div class="container section-block">
+  <div class="section-head">
+    <div>
+      <h2 class="section-title">Unit Usaha Koperasi</h2>
+      <p class="section-sub">Rencana dan pengembangan lini usaha untuk melayani kebutuhan anggota serta warga desa.</p>
+    </div>
+    <button type="button" class="btn-link" onclick="navigateTo('unit-usaha')">
+      Selengkapnya <span class="icon-slot" data-icon="chevron-right"></span>
+    </button>
+  </div>
+  <div id="berandaUnitGrid" class="unit-preview-grid"></div>
+</div>
+
+<!-- INFORMASI & KEGIATAN TERBARU (VERSI RINGKAS) -->
+<div class="section-surface-band">
+  <div class="container section-block" style="padding-top: 28px; padding-bottom: 28px;">
+    <div class="info-bar-card">
+      <div class="info-bar-left">
+        <div class="info-bar-icon"><span class="icon-slot" data-icon="newspaper"></span></div>
+        <div class="info-bar-copy">
+          <strong>Informasi &amp; Kegiatan Terbaru</strong>
+          <span>Belum ada publikasi terbaru saat ini. Pengumuman dan agenda resmi akan ditampilkan di halaman Informasi.</span>
+        </div>
+      </div>
+      <button type="button" class="info-bar-btn" onclick="navigateTo('informasi')">
+        Buka Informasi <span class="icon-slot" data-icon="arrow-right"></span>
+      </button>
+    </div>
+  </div>
+</div>
