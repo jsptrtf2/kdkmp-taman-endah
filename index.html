@@ -126,6 +126,16 @@
           <p class="sf-brand-tagline">Portal resmi layanan informasi, katalog produk, dan tata kelola koperasi Desa Taman Endah.</p>
         </div>
 
+        <div class="sf-col-nav">
+          <h3 class="sf-heading">Tautan</h3>
+          <ul class="sf-links">
+            <li><button type="button" onclick="navigateTo('profil')">Profil Koperasi</button></li>
+            <li><button type="button" onclick="navigateTo('produk')">Katalog Produk</button></li>
+            <li><button type="button" onclick="navigateTo('unit-usaha')">Unit Usaha</button></li>
+            <li><button type="button" onclick="navigateTo('pengelola')">Struktur Pengelola</button></li>
+          </ul>
+        </div>
+
         <div class="sf-col-contact">
           <h3 class="sf-heading">Kontak &amp; Alamat</h3>
           <ul class="sf-contact-list">
@@ -145,6 +155,10 @@
                 <span>+62 895-7041-44149</span>
               </button>
             </li>
+            <li>
+              <span class="sf-contact-icon icon-slot" data-icon="clock"></span>
+              <span>Setiap Hari, 08.00 – 16.00, kecuali Selasa</span>
+            </li>
           </ul>
         </div>
       </div>
@@ -152,9 +166,9 @@
       <div class="sf-bottom">
         <span>&copy; <span id="footerYear">2027</span> Koperasi Desa Merah Putih Taman Endah.</span>
         <div class="sf-bottom-right">
-          <button type="button" class="sf-admin-link" onclick="pilihMenu('kasir')">Kelola Toko (PIN)</button>
+          <button type="button" class="sf-admin-link" onclick="pilihMenu('kasir')">Kelola Toko</button>
           <span class="sf-sep">&bull;</span>
-          <button type="button" class="sf-admin-link" onclick="pilihMenu('laporan')">Laporan (PIN)</button>
+          <button type="button" class="sf-admin-link" onclick="pilihMenu('laporan')">Laporan</button>
           <span class="sf-sep sf-sep-loc">&bull;</span>
           <span class="sf-loc">Desa Taman Endah &bull; Lampung Timur</span>
         </div>
@@ -234,7 +248,7 @@
       </button>
     </div>
 
-    <div class="sheet-divider-label">Area Pengelola (PIN)</div>
+    <div class="sheet-divider-label">Area Pengelola</div>
     <div class="sheet-admin-grid">
       <button type="button" class="sheet-admin-btn" onclick="closeMoreSheet(); pilihMenu('kasir')">
         <span class="icon-slot" data-icon="sliders-horizontal"></span>
