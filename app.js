@@ -8,6 +8,7 @@ const PRODUK_CACHE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 const SESSION_IDLE_MS = 30 * 60 * 1000; // kunci otomatis 30 menit tidak aktif
 
 const CHART_COLORS = ['#991b1b', '#15803d', '#1d4ed8', '#d97706', '#64748b'];
+const DEFAULT_KATEGORI = ['Subsidi', 'Non Subsidi', 'UMKM'];
 
 // ---- DATA STATIS RESMI (SESUAI DATA PENGGUNA) ----
 const UNIT_USAHA_DATA = [
@@ -312,6 +313,30 @@ function keHariIniInput(inputId, triggerLaporan) {
 
 function isSubsidiCat(kat) {
   return String(kat || '').trim().toLowerCase() === 'subsidi';
+}
+
+function isUmkmCat(kat) {
+  return String(kat || '').trim().toLowerCase() === 'umkm';
+}
+
+function getKatOrder(kat) {
+  const k = String(kat || '').trim().toLowerCase();
+  if (k === 'subsidi') return 0;
+  if (k === 'non subsidi') return 1;
+  if (k === 'umkm') return 2;
+  return 3;
+}
+
+function getKatBadgeClass(kat) {
+  if (isSubsidiCat(kat)) return ' subsidi';
+  if (isUmkmCat(kat)) return ' umkm';
+  return '';
+}
+
+function getKatIcon(kat) {
+  if (isSubsidiCat(kat)) return 'shield-check';
+  if (isUmkmCat(kat)) return 'store';
+  return 'package';
 }
 
 function getKatalogRank(p) {
@@ -1007,11 +1032,10 @@ function selectInfoCategory(cat) {
 
 // ---- KATALOG PRODUK & BERANDA DINAMIS ----
 function productCardHtml(p) {
-  const subsidi = isSubsidiCat(p.kategori);
   const katLabel = String(p.kategori || 'Non Subsidi').trim();
   const isHabis = (Number(p.stok) || 0) <= 0;
   const fotoSafe = safeUrl(p.foto);
-  const badgeCls = subsidi ? 'prod-badge subsidi' : 'prod-badge';
+  const badgeCls = 'prod-badge' + getKatBadgeClass(katLabel);
   const imgContent = fotoSafe
     ? `<img class="prod-img" src="${esc(fotoSafe)}" alt="${esc(p.nama)}" loading="lazy" decoding="async" onerror="handleImgError(this)">`
     : `<div class="prod-placeholder">${PLACEHOLDER_SVG}<span>Belum ada foto</span></div>`;
@@ -1037,14 +1061,13 @@ function productCardHtml(p) {
 function openProductDetailById(id) {
   const p = allProduk.find(x => String(x.id) === String(id));
   if (!p) return;
-  const subsidi = isSubsidiCat(p.kategori);
   const katLabel = String(p.kategori || 'Non Subsidi').trim();
   const fotoSafe = safeUrl(p.foto);
 
   document.getElementById('pmImgWrap').innerHTML = fotoSafe
     ? `<img src="${esc(fotoSafe)}" alt="${esc(p.nama)}" onerror="handleImgError(this)">`
     : `<div class="prod-placeholder">${PLACEHOLDER_SVG}<span>Foto belum tersedia</span></div>`;
-  document.getElementById('pmBadges').innerHTML = `<span class="prod-badge inline${subsidi ? ' subsidi' : ''}">${esc(katLabel)}</span>`;
+  document.getElementById('pmBadges').innerHTML = `<span class="prod-badge inline${getKatBadgeClass(katLabel)}">${esc(katLabel)}</span>`;
   document.getElementById('pmTitle').textContent = p.nama;
   document.getElementById('pmPrice').textContent = rp(p.harga);
   document.getElementById('pmStock').innerHTML = stokPillHtml(p.stok, false);
@@ -1073,13 +1096,16 @@ function renderBerandaDynamic() {
 
   if (!hasLoadedProduk) {
     if (katGrid) {
-      katGrid.innerHTML = ['Subsidi', 'Non Subsidi'].map(k => `
-        <button type="button" class="cat-card${isSubsidiCat(k) ? ' is-subsidi' : ''}" onclick="navigateToCategory('${esc(k)}')">
-          <div class="cat-card-icon">${lucideIcon('tag', 18)}</div>
-          <strong>Produk ${esc(k)}</strong>
-          <span>Lihat produk kategori ini</span>
-        </button>
-      `).join('');
+      katGrid.innerHTML = DEFAULT_KATEGORI.map(k => {
+        const extraCls = isSubsidiCat(k) ? ' is-subsidi' : (isUmkmCat(k) ? ' is-umkm' : '');
+        return `
+          <button type="button" class="cat-card${extraCls}" onclick="navigateToCategory('${esc(k)}')">
+            <div class="cat-card-icon">${lucideIcon(getKatIcon(k), 18)}</div>
+            <strong>Produk ${esc(k)}</strong>
+            <span>Lihat produk kategori ini</span>
+          </button>
+        `;
+      }).join('');
     }
     if (prodGrid) {
       prodGrid.innerHTML = Array.from({ length: 4 }, () => `
@@ -1106,15 +1132,21 @@ function renderBerandaDynamic() {
     const k = String(p.kategori || 'Non Subsidi').trim();
     counts[k] = (counts[k] || 0) + 1;
   });
-  const katList = Object.keys(counts).sort((a, b) => (isSubsidiCat(a) ? -1 : isSubsidiCat(b) ? 1 : a.localeCompare(b)));
+  const katList = [...new Set([...DEFAULT_KATEGORI, ...Object.keys(counts)])]
+    .sort((a, b) => getKatOrder(a) - getKatOrder(b) || a.localeCompare(b, 'id'));
   if (katGrid) {
-    katGrid.innerHTML = katList.map(k => `
-      <button type="button" class="cat-card${isSubsidiCat(k) ? ' is-subsidi' : ''}" onclick="navigateToCategory('${esc(k)}')">
-        <div class="cat-card-icon">${lucideIcon(isSubsidiCat(k) ? 'shield-check' : 'package', 18)}</div>
-        <strong>${esc(k)}</strong>
-        <span>${counts[k]} produk terdaftar</span>
-      </button>
-    `).join('');
+    katGrid.innerHTML = katList.map(k => {
+      const jml = counts[k] || 0;
+      const extraCls = isSubsidiCat(k) ? ' is-subsidi' : (isUmkmCat(k) ? ' is-umkm' : '');
+      const labelJml = jml > 0 ? `${jml} produk terdaftar` : 'Belum ada produk';
+      return `
+        <button type="button" class="cat-card${extraCls}" onclick="navigateToCategory('${esc(k)}')">
+          <div class="cat-card-icon">${lucideIcon(getKatIcon(k), 18)}</div>
+          <strong>${esc(k)}</strong>
+          <span>${labelJml}</span>
+        </button>
+      `;
+    }).join('');
   }
 
   if (prodGrid) {
@@ -1132,7 +1164,8 @@ function renderQuickChips() {
   if (!wrap || !filterKatEl) return;
   const activeKat = filterKatEl.value;
   const katSet = [...new Set(allProduk.map(p => String(p.kategori || 'Non Subsidi').trim()))];
-  const baseKats = katSet.length ? katSet : ['Subsidi', 'Non Subsidi'];
+  const baseKats = [...new Set([...DEFAULT_KATEGORI, ...katSet])]
+    .sort((a, b) => getKatOrder(a) - getKatOrder(b) || a.localeCompare(b, 'id'));
 
   let html = `<button type="button" class="filter-chip${!activeKat && !quickStockOnly ? ' active' : ''}" onclick="selectQuickChip('all')">Semua</button>`;
   baseKats.forEach(k => {
@@ -1204,16 +1237,18 @@ function renderErrorState(detail) {
 
 function applyProdukOptions() {
   const katSet = [...new Set(allProduk.map(p => String(p.kategori || 'Non Subsidi').trim()))];
-  const katOptions = '<option value="">Semua Kategori</option>' + katSet.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
+  const mergedKats = [...new Set([...DEFAULT_KATEGORI, ...katSet])]
+    .sort((a, b) => getKatOrder(a) - getKatOrder(b) || a.localeCompare(b, 'id'));
+  const katOptions = '<option value="">Semua Kategori</option>' + mergedKats.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
 
   const filterKatEl = document.getElementById('filterKat');
   if (filterKatEl) {
     const prevKat = filterKatEl.value;
     filterKatEl.innerHTML = katOptions;
-    if (pendingCategoryFilter && katSet.includes(pendingCategoryFilter)) {
+    if (pendingCategoryFilter && mergedKats.includes(pendingCategoryFilter)) {
       filterKatEl.value = pendingCategoryFilter;
       pendingCategoryFilter = '';
-    } else if (prevKat && katSet.includes(prevKat)) {
+    } else if (prevKat && mergedKats.includes(prevKat)) {
       filterKatEl.value = prevKat;
     }
   }
@@ -1222,12 +1257,11 @@ function applyProdukOptions() {
   if (kasirKatEl) {
     const prevKasirKat = kasirKatEl.value;
     kasirKatEl.innerHTML = katOptions;
-    if (prevKasirKat && katSet.includes(prevKasirKat)) kasirKatEl.value = prevKasirKat;
+    if (prevKasirKat && mergedKats.includes(prevKasirKat)) kasirKatEl.value = prevKasirKat;
   }
 
   const datalistEl = document.getElementById('katDatalist');
   if (datalistEl) {
-    const mergedKats = [...new Set(['Subsidi', 'Non Subsidi', ...katSet])];
     datalistEl.innerHTML = mergedKats.map(k => `<option value="${esc(k)}"></option>`).join('');
   }
 }
@@ -1497,7 +1531,7 @@ function renderCariKasir() {
       const txt = `${p.nama || ''} ${p.id || ''} ${k}`.toLowerCase();
       return (!kat || k === kat) && txt.includes(q);
     })
-    .sort((a, b) => (isSubsidiCat(a.kategori) ? 0 : 1) - (isSubsidiCat(b.kategori) ? 0 : 1) || String(a.nama || '').localeCompare(String(b.nama || '')));
+    .sort((a, b) => getKatOrder(a.kategori) - getKatOrder(b.kategori) || String(a.nama || '').localeCompare(String(b.nama || '')));
   kasirMatches = allMatched.slice(0, 40);
   countEl.textContent = allMatched.length ? `Menampilkan ${kasirMatches.length} dari ${allMatched.length} produk` : '0 produk cocok';
   box.innerHTML = kasirMatches.length ? kasirMatches.map((p, idx) => `
@@ -1639,7 +1673,7 @@ function renderCariRestock() {
     .sort((a, b) => {
       const aP = a.stok <= 0 ? 0 : (a.stok <= 5 ? 1 : 2);
       const bP = b.stok <= 0 ? 0 : (b.stok <= 5 ? 1 : 2);
-      return aP - bP || (isSubsidiCat(a.kategori) ? 0 : 1) - (isSubsidiCat(b.kategori) ? 0 : 1) || String(a.nama || '').localeCompare(String(b.nama || ''));
+      return aP - bP || getKatOrder(a.kategori) - getKatOrder(b.kategori) || String(a.nama || '').localeCompare(String(b.nama || ''));
     });
   restockMatches = allMatched.slice(0, 40);
   countEl.textContent = allMatched.length ? `Menampilkan ${restockMatches.length} dari ${allMatched.length} produk (stok tipis/habis di atas)` : '0 produk cocok';
@@ -1866,7 +1900,7 @@ function renderKelolaProdukList() {
   const q = (cariEl.value || '').toLowerCase().trim();
   kelolaProdMatches = allProduk
     .filter(p => `${p.nama || ''} ${p.id || ''} ${p.kategori || ''}`.toLowerCase().includes(q))
-    .sort((a, b) => (isSubsidiCat(a.kategori) ? 0 : 1) - (isSubsidiCat(b.kategori) ? 0 : 1) || String(a.nama || '').localeCompare(String(b.nama || '')));
+    .sort((a, b) => getKatOrder(a.kategori) - getKatOrder(b.kategori) || String(a.nama || '').localeCompare(String(b.nama || '')));
   countEl.textContent = kelolaProdMatches.length + ' produk';
   if (!kelolaProdMatches.length) { box.innerHTML = '<div class="muted-note">Produk tidak ditemukan.</div>'; return; }
   box.innerHTML = kelolaProdMatches.map((p, idx) => {
@@ -1879,7 +1913,7 @@ function renderKelolaProdukList() {
             <div class="sr-title">${esc(p.nama)}</div>
             <div class="sr-sub">
               <span>${esc(p.id)}</span>
-              <span class="prod-badge inline${isSubsidiCat(p.kategori) ? ' subsidi' : ''}">${esc(p.kategori)}</span>
+              <span class="prod-badge inline${getKatBadgeClass(p.kategori)}">${esc(p.kategori)}</span>
               <strong>${rp(p.harga)}</strong>
               ${stokPillHtml(p.stok, true)}
             </div>
@@ -1904,7 +1938,7 @@ function renderCariOpname() {
   const q = (cariEl.value || '').toLowerCase().trim();
   const allMatched = allProduk
     .filter(p => `${p.nama || ''} ${p.id || ''} ${p.kategori || ''}`.toLowerCase().includes(q))
-    .sort((a, b) => (isSubsidiCat(a.kategori) ? 0 : 1) - (isSubsidiCat(b.kategori) ? 0 : 1) || String(a.nama || '').localeCompare(String(b.nama || '')));
+    .sort((a, b) => getKatOrder(a.kategori) - getKatOrder(b.kategori) || String(a.nama || '').localeCompare(String(b.nama || '')));
   opnameMatches = allMatched.slice(0, 40);
   countEl.textContent = allMatched.length ? `Menampilkan ${opnameMatches.length} dari ${allMatched.length} produk` : '0 produk cocok';
   box.innerHTML = opnameMatches.length ? opnameMatches.map((p, idx) => `
