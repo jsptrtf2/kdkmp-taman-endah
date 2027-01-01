@@ -1,0 +1,129 @@
+<div class="page-header-band admin-band">
+  <div class="container admin-head-row">
+    <div>
+      <div class="admin-eyebrow"><span class="icon-slot" data-icon="shield-check"></span> Area Pengelola &bull; Terautentikasi PIN</div>
+      <h1 class="page-title">Laporan &amp; Grafik</h1>
+    </div>
+    <div class="admin-head-actions">
+      <button type="button" class="btn btn-outline btn-sm" onclick="pilihMenu('kasir')">
+        <span class="icon-slot" data-icon="sliders-horizontal"></span>
+        Kelola Toko
+      </button>
+      <button type="button" class="btn btn-danger-outline btn-sm" onclick="kunciSesiAdmin()">
+        <span class="icon-slot" data-icon="lock"></span>
+        Kunci Sesi
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="container section-block admin-container">
+  <div class="card laporan-toolbar">
+    <div class="date-nav-group">
+      <button type="button" class="tool-btn" aria-label="Tanggal sebelumnya" onclick="geserTanggalInput('tglLaporan', -1, true)">&lsaquo; Kemarin</button>
+      <input type="date" id="tglLaporan" aria-label="Pilih tanggal laporan" onchange="muatLaporan()">
+      <button type="button" class="tool-btn" aria-label="Tanggal berikutnya" onclick="geserTanggalInput('tglLaporan', 1, true)">&rsaquo;</button>
+      <button type="button" class="tool-btn" onclick="keHariIniInput('tglLaporan', true)">Hari Ini</button>
+      <button type="button" class="tool-btn" onclick="muatLaporan()">Refresh</button>
+    </div>
+    <div class="tool-actions">
+      <button type="button" class="tool-btn" onclick="salinRekapWA()">Salin Rekap</button>
+      <button type="button" class="tool-btn wa" onclick="kirimRekapWA()">Kirim WA</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat-box">
+      <div class="stat-val green" id="lap-omzet">Rp0</div>
+      <div class="stat-lbl" id="lbl-omzet">Omzet Hari Ini</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val" id="lap-item">0</div>
+      <div class="stat-lbl" id="lbl-item">Item Terjual</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val" id="lap-trx">0</div>
+      <div class="stat-lbl" id="lbl-jenis">Jenis Produk</div>
+    </div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="card chart-card">
+      <div class="chart-header">
+        <div>
+          <h3 id="judulGrafikOmzet" class="card-heading">Tren Omzet 7 Hari Terakhir</h3>
+          <p class="card-sub">Nilai nominal tampil langsung di atas batang</p>
+        </div>
+        <select id="rentangGrafik" aria-label="Rentang grafik omzet" onchange="muatLaporan()">
+          <option value="7d">7 Hari</option>
+          <option value="1m">1 Bulan</option>
+          <option value="3m">3 Bulan</option>
+          <option value="6m">6 Bulan</option>
+          <option value="1y">1 Tahun</option>
+        </select>
+      </div>
+
+      <div class="range-summary">
+        <div>
+          <div class="range-sum-lbl">Total Periode</div>
+          <div class="range-sum-val green" id="range-total">Rp0</div>
+        </div>
+        <div>
+          <div class="range-sum-lbl" id="lbl-range-avg">Rata-rata / hari</div>
+          <div class="range-sum-val" id="range-avg">Rp0</div>
+        </div>
+      </div>
+
+      <div class="chart-box-bar">
+        <canvas id="chartOmzet"></canvas>
+        <div id="chartOmzetEmpty" class="chart-empty hidden"></div>
+      </div>
+    </div>
+
+    <div class="card chart-card">
+      <div class="chart-header">
+        <div>
+          <h3 class="card-heading">Top 5 Produk Terlaris</h3>
+          <p id="subGrafikTop" class="card-sub">7 Hari Terakhir</p>
+        </div>
+      </div>
+
+      <div id="topChartBox" class="chart-box-donut hidden">
+        <canvas id="chartTop"></canvas>
+      </div>
+      <div id="chartTopEmpty" class="chart-empty">Belum ada data penjualan.</div>
+      <div id="topProdukList" class="top-list"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title-row">
+      <h3 id="judulRincian" class="card-heading">Rincian Penjualan</h3>
+      <span class="card-sub">Tombol Hapus meminta PIN Pengelola &amp; mengembalikan stok</span>
+    </div>
+    <div id="lap-list" class="muted-note">Memuat...</div>
+  </div>
+
+  <div class="ops-grid">
+    <div class="card">
+      <div class="card-title-row">
+        <div>
+          <h3 class="card-heading">Stok Menipis &amp; Habis</h3>
+          <p class="card-sub">Daftar produk dengan sisa stok &le; 5</p>
+        </div>
+        <span id="stokAlertCount" class="count-chip">Memuat...</span>
+      </div>
+      <div id="stokAlertList" class="scroll-list muted-note">Memuat...</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title-row">
+        <div>
+          <h3 class="card-heading">Riwayat Stok Barang Masuk</h3>
+          <p class="card-sub">20 catatan restock &amp; opname terbaru</p>
+        </div>
+      </div>
+      <div id="riwayatStokList" class="scroll-list muted-note">Memuat...</div>
+    </div>
+  </div>
+</div>
