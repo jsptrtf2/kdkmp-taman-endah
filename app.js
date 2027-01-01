@@ -95,21 +95,21 @@ const UNIT_USAHA_DATA = [
 ];
 
 const PENGURUS_DATA = [
-  { nama: 'Heri Purwanto', jabatan: 'Ketua', inisial: 'HP', lead: true },
-  { nama: 'Muhammad Saroji', jabatan: 'Wakil Ketua Bidang Usaha', inisial: 'MS', lead: false },
-  { nama: 'Ellya Apria Ningsih', jabatan: 'Wakil Ketua Bidang Anggota', inisial: 'EA', lead: false },
-  { nama: 'Puji Muhaimin', jabatan: 'Sekretaris', inisial: 'PM', lead: false },
-  { nama: 'Rudi Hermanto', jabatan: 'Bendahara', inisial: 'RH', lead: false }
+  { nama: 'Heri Purwanto', jabatan: 'Ketua', inisial: 'HP', lead: true, foto: '' }, // isi mis. 'foto/heri.jpg'
+  { nama: 'Muhammad Saroji', jabatan: 'Wakil Ketua Bidang Usaha', inisial: 'MS', lead: false, foto: '' }, // isi mis. 'foto/saroji.jpg'
+  { nama: 'Ellya Apria Ningsih', jabatan: 'Wakil Ketua Bidang Anggota', inisial: 'EA', lead: false, foto: '' }, // isi mis. 'foto/ellya.jpg'
+  { nama: 'Puji Muhaimin', jabatan: 'Sekretaris', inisial: 'PM', lead: false, foto: '' }, // isi mis. 'foto/puji.jpg'
+  { nama: 'Rudi Hermanto', jabatan: 'Bendahara', inisial: 'RH', lead: false, foto: '' } // isi mis. 'foto/rudi.jpg'
 ];
 
 const PENGAWAS_DATA = [
-  { nama: 'Suyitno', jabatan: 'Pengawas', inisial: 'SY' },
-  { nama: 'Paijo', jabatan: 'Pengawas', inisial: 'PJ' },
-  { nama: 'Eni Purwani', jabatan: 'Pengawas', inisial: 'EP' }
+  { nama: 'Suyitno', jabatan: 'Pengawas', inisial: 'SY', foto: '' }, // isi mis. 'foto/suyitno.jpg'
+  { nama: 'Paijo', jabatan: 'Pengawas', inisial: 'PJ', foto: '' }, // isi mis. 'foto/paijo.jpg'
+  { nama: 'Eni Purwani', jabatan: 'Pengawas', inisial: 'EP', foto: '' } // isi mis. 'foto/eni.jpg'
 ];
 
 const MANAJER_DATA = [
-  { nama: 'Jaya Saputra, S.T.', jabatan: 'Manajer Operasional', inisial: 'JS' }
+  { nama: 'Jaya Saputra, S.T.', jabatan: 'Manajer Operasional', inisial: 'JS', lead: true, foto: '' } // isi mis. 'foto/jaya.jpg'
 ];
 
 const INFO_CATEGORIES = [
@@ -382,6 +382,14 @@ function handleImgError(img) {
 function handleMiniImgError(img) {
   const box = img.parentElement;
   if (box) box.innerHTML = PLACEHOLDER_SVG;
+}
+
+function handleTeamPhotoError(img) {
+  const box = img.parentElement;
+  if (!box) return;
+  box.classList.remove('has-photo');
+  box.textContent = img.dataset.inisial || '';
+  box.setAttribute('aria-hidden', 'true');
 }
 
 function bukaWA(customText) {
@@ -935,6 +943,15 @@ function renderUnitUsaha() {
   }
 }
 
+function teamAvatarHtml(p) {
+  const fotoSafe = safeUrl(p.foto);
+  const cls = `team-avatar${p.lead ? ' lead' : ''}${fotoSafe ? ' has-photo' : ''}`;
+  if (fotoSafe) {
+    return `<div class="${cls}"><img src="${esc(fotoSafe)}" alt="Foto ${esc(p.nama)}" data-inisial="${esc(p.inisial)}" loading="lazy" decoding="async" onerror="handleTeamPhotoError(this)"></div>`;
+  }
+  return `<div class="${cls}" aria-hidden="true">${esc(p.inisial)}</div>`;
+}
+
 function renderPengelola() {
   const pengurusEl = document.getElementById('pengurusGrid');
   const pengawasEl = document.getElementById('pengawasGrid');
@@ -943,7 +960,7 @@ function renderPengelola() {
   if (pengurusEl) {
     pengurusEl.innerHTML = PENGURUS_DATA.map(p => `
       <article class="team-card">
-        <div class="team-avatar${p.lead ? ' lead' : ''}" aria-hidden="true">${esc(p.inisial)}</div>
+        ${teamAvatarHtml(p)}
         <div class="team-info">
           <div class="team-role">${esc(p.jabatan)}</div>
           <div class="team-name">${esc(p.nama)}</div>
@@ -955,7 +972,7 @@ function renderPengelola() {
   if (pengawasEl) {
     pengawasEl.innerHTML = PENGAWAS_DATA.map(p => `
       <article class="team-card">
-        <div class="team-avatar" aria-hidden="true">${esc(p.inisial)}</div>
+        ${teamAvatarHtml(p)}
         <div class="team-info">
           <div class="team-role neutral">${esc(p.jabatan)}</div>
           <div class="team-name">${esc(p.nama)}</div>
@@ -967,7 +984,7 @@ function renderPengelola() {
   if (manajerEl) {
     manajerEl.innerHTML = MANAJER_DATA.map(p => `
       <article class="team-card">
-        <div class="team-avatar lead" aria-hidden="true">${esc(p.inisial)}</div>
+        ${teamAvatarHtml(p)}
         <div class="team-info">
           <div class="team-role">${esc(p.jabatan)}</div>
           <div class="team-name">${esc(p.nama)}</div>
