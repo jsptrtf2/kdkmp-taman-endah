@@ -1,7 +1,7 @@
-const API_URL = 'https://script.google.com/macros/s/AKfycbx2o5xLAYu81KvtThE1ikbah_7uXm4aMonKM19pLVrAHDLsBEjbOWjs3tjmG1JAeXpMRg/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbxTeUYv87gQH9PyDxJyEjZD829avSGEkUdkMoaS62xN_PPExWYHf0edm_hfFGBT3w39xQ/exec';
 const WA_ADMIN = '62895704144149';
 const LOGO_URL = 'https://jsptrtf2.github.io/kdkmp-taman-endah/foto/logo_kdkmp.png';
-const PER_PAGE = 12;
+const PER_PAGE = 24;
 
 const PRODUK_CACHE_KEY = 'kdkmp_produk_cache_v1';
 const PRODUK_CACHE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // batas simpan lokal 7 hari
@@ -204,6 +204,15 @@ function shiftDateStr(iso, days) {
 
 function isSubsidiCat(kat) {
   return String(kat || '').trim().toLowerCase() === 'subsidi';
+}
+
+function isNonSubsidiCat(kat) {
+  return String(kat || '').trim().toLowerCase() === 'non subsidi';
+}
+
+function getKatalogRank(p) {
+  if (isSubsidiCat(p.kategori)) return 0; // Subsidi selalu di atas meski habis
+  return (Number(p.stok) || 0) <= 0 ? 2 : 1; // Non-subsidi habis turun ke urutan akhir
 }
 
 function getStokMeta(rawStok) {
@@ -567,9 +576,8 @@ function renderKatalog(resetPage) {
   });
 
   filtered.sort((a, b) => {
-    const aSub = isSubsidiCat(a.kategori) ? 0 : 1;
-    const bSub = isSubsidiCat(b.kategori) ? 0 : 1;
-    if (aSub !== bSub) return aSub - bSub;
+    const rankDiff = getKatalogRank(a) - getKatalogRank(b);
+    if (rankDiff !== 0) return rankDiff;
 
     if (sort === 'murah') return (Number(a.harga) || 0) - (Number(b.harga) || 0);
     if (sort === 'mahal') return (Number(b.harga) || 0) - (Number(a.harga) || 0);
@@ -606,17 +614,20 @@ function renderKatalog(resetPage) {
 
   grid.innerHTML = tampil.map(p => {
     const subsidi = isSubsidiCat(p.kategori);
+    const isHabis = (Number(p.stok) || 0) <= 0;
+    const showBadge = subsidi || !isNonSubsidiCat(p.kategori);
     const badgeCls = subsidi ? 'prod-badge subsidi' : 'prod-badge';
+    const badgeHtml = showBadge ? `<span class="${badgeCls}">${esc(p.kategori)}</span>` : '';
     const hasFoto = Boolean(String(p.foto || '').trim());
     const imgContent = hasFoto
       ? `<img class="prod-img" src="${esc(p.foto)}" alt="${esc(p.nama)}" loading="lazy" onerror="handleImgError(this)">`
       : `<div class="prod-placeholder">${PLACEHOLDER_SVG}<span>Belum ada foto</span></div>`;
 
     return `
-      <article class="prod-card">
-        <div class="prod-img-wrap ${hasFoto ? '' : 'no-img'}">
+      <article class="prod-card${isHabis ? ' is-out' : ''}">
+        <div class="prod-img-wrap${hasFoto ? '' : ' no-img'}${showBadge ? ' has-badge' : ''}">
           ${imgContent}
-          <span class="${badgeCls}">${esc(p.kategori)}</span>
+          ${badgeHtml}
         </div>
         <div class="prod-body">
           <h2 class="prod-name" title="${esc(p.nama)}">${esc(p.nama)}</h2>
