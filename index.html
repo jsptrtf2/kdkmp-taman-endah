@@ -10,9 +10,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
   <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
-  <script src="app.js?v=4" defer></script>
+  <script src="app.js?v=5" defer></script>
 </head>
 <body>
   <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
@@ -229,25 +229,20 @@
         <div id="berandaUnitGrid" class="unit-preview-grid"></div>
       </div>
 
-      <!-- INFORMASI & KEGIATAN TERBARU -->
+      <!-- INFORMASI & KEGIATAN TERBARU (VERSI RINGKAS) -->
       <div class="section-surface-band">
-        <div class="container section-block">
-          <div class="section-head">
-            <div>
-              <h2 class="section-title">Informasi &amp; Kegiatan Terbaru</h2>
-              <p class="section-sub">Pengumuman resmi, agenda, dan dokumentasi kegiatan KDKMP Taman Endah.</p>
+        <div class="container section-block" style="padding-top: 28px; padding-bottom: 28px;">
+          <div class="info-bar-card">
+            <div class="info-bar-left">
+              <div class="info-bar-icon"><span class="icon-slot" data-icon="newspaper"></span></div>
+              <div class="info-bar-copy">
+                <strong>Informasi &amp; Kegiatan Terbaru</strong>
+                <span>Belum ada publikasi terbaru saat ini. Pengumuman dan agenda resmi akan ditampilkan di halaman Informasi.</span>
+              </div>
             </div>
-            <button type="button" class="btn-link" onclick="navigateTo('informasi')">
-              Halaman Informasi <span class="icon-slot" data-icon="chevron-right"></span>
+            <button type="button" class="info-bar-btn" onclick="navigateTo('informasi')">
+              Buka Informasi <span class="icon-slot" data-icon="arrow-right"></span>
             </button>
-          </div>
-          <div class="empty-editorial-card">
-            <div class="empty-editorial-icon"><span class="icon-slot" data-icon="newspaper"></span></div>
-            <div class="empty-editorial-body">
-              <h3>Belum Ada Publikasi Terbaru</h3>
-              <p>Pengumuman, berita kegiatan, program kerja, dan agenda resmi akan ditampilkan di bagian ini setelah dipublikasikan oleh pengurus koperasi.</p>
-            </div>
-            <button type="button" class="btn btn-outline btn-sm" onclick="navigateTo('informasi')">Buka Informasi</button>
           </div>
         </div>
       </div>
@@ -1008,72 +1003,69 @@
     </section>
   </main>
 
-  <!-- FOOTER RESMI -->
-  <footer class="site-footer" id="siteFooter">
-    <div class="container footer-grid">
-      <div class="footer-brand">
-        <div class="footer-logo-row">
-          <div class="footer-logo-box" id="footerLogoBox">
-            <img src="foto/logo_kdkmp.png" alt="Logo KDKMP Taman Endah" width="42" height="42" onerror="this.style.display='none'">
+  <!-- FOOTER RESMI (VERSI RINGKAS 3 KOLOM) -->
+  <footer id="siteFooter" class="site-footer-compact" style="margin-top: 0;">
+    <div class="sf-inner">
+      <div class="sf-grid">
+        <div class="sf-col-brand">
+          <div class="sf-brand-head">
+            <div class="sf-logo-box" id="footerLogoBox">
+              <img src="foto/logo_kdkmp.png" alt="Logo KDKMP Taman Endah" width="42" height="42" onerror="handleLogoError(this)">
+            </div>
+            <div>
+              <div class="sf-brand-name">Koperasi Desa Merah Putih Taman Endah</div>
+              <div class="sf-brand-ahu">AHU-0061834.AH.01.29.TAHUN 2025</div>
+            </div>
           </div>
-          <div>
-            <div class="footer-brand-name">Koperasi Desa Merah Putih Taman Endah</div>
-            <div class="footer-legal">AHU-0061834.AH.01.29.TAHUN 2025</div>
-          </div>
+          <p class="sf-brand-tagline">Portal resmi layanan informasi, katalog produk, dan tata kelola koperasi Desa Taman Endah.</p>
         </div>
-        <p class="footer-desc">
-          Portal informasi resmi KDKMP Taman Endah untuk memperkenalkan kelembagaan, katalog produk gerai, unit usaha, susunan pengelola, dan kegiatan koperasi kepada masyarakat.
-        </p>
+
+        <div class="sf-col-nav">
+          <h3 class="sf-heading">Tautan</h3>
+          <ul class="sf-links">
+            <li><button type="button" onclick="navigateTo('profil')">Profil Koperasi</button></li>
+            <li><button type="button" onclick="navigateTo('produk')">Katalog Produk</button></li>
+            <li><button type="button" onclick="navigateTo('unit-usaha')">Unit Usaha</button></li>
+            <li><button type="button" onclick="navigateTo('pengelola')">Struktur Pengelola</button></li>
+          </ul>
+        </div>
+
+        <div class="sf-col-contact">
+          <h3 class="sf-heading">Kontak &amp; Alamat</h3>
+          <ul class="sf-contact-list">
+            <li>
+              <span class="sf-contact-icon icon-slot" data-icon="map-pin"></span>
+              <span>Jl. Pardi Sumarto, Desa Taman Endah, Kec. Purbolinggo, Kab. Lampung Timur, Lampung 34192</span>
+            </li>
+            <li>
+              <button type="button" class="sf-contact-btn" onclick="salinEmailResmi()" title="Klik untuk menyalin email">
+                <span class="sf-contact-icon icon-slot" data-icon="mail"></span>
+                <span class="sf-email-text">kopdesmerahputihtamanendah@gmail.com</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="sf-contact-btn" onclick="bukaWA()">
+                <span class="sf-contact-icon icon-slot" data-icon="message-circle"></span>
+                <span>+62 895-7041-44149 (WhatsApp)</span>
+              </button>
+            </li>
+            <li>
+              <span class="sf-contact-icon icon-slot" data-icon="clock"></span>
+              <span>Setiap Hari, 08.00 – 16.00 WIB</span>
+            </li>
+          </ul>
+        </div>
       </div>
 
-      <div class="footer-col">
-        <h4>Navigasi</h4>
-        <ul>
-          <li><a href="#beranda" onclick="navigateTo('beranda'); return false;">Beranda</a></li>
-          <li><a href="#profil" onclick="navigateTo('profil'); return false;">Profil Koperasi</a></li>
-          <li><a href="#produk" onclick="navigateTo('produk'); return false;">Katalog Produk</a></li>
-          <li><a href="#unit-usaha" onclick="navigateTo('unit-usaha'); return false;">Unit Usaha</a></li>
-          <li><a href="#pengelola" onclick="navigateTo('pengelola'); return false;">Struktur Pengelola</a></li>
-          <li><a href="#informasi" onclick="navigateTo('informasi'); return false;">Informasi &amp; Kegiatan</a></li>
-        </ul>
-      </div>
-
-      <div class="footer-col">
-        <h4>Area Pengelola</h4>
-        <ul>
-          <li><button type="button" class="footer-link-btn" onclick="pilihMenu('kasir')">Kelola Toko (PIN)</button></li>
-          <li><button type="button" class="footer-link-btn" onclick="pilihMenu('laporan')">Laporan &amp; Grafik (PIN)</button></li>
-        </ul>
-        <p class="footer-mini-note">Akses administrasi dilindungi verifikasi PIN server untuk menjaga integritas data stok dan laporan.</p>
-      </div>
-
-      <div class="footer-col footer-contact">
-        <h4>Kontak &amp; Alamat</h4>
-        <address>
-          <p class="footer-contact-line">
-            <span class="icon-slot" data-icon="map-pin"></span>
-            <span>Jl. Pardi Sumarto, Desa Taman Endah, Kecamatan Purbolinggo, Kabupaten Lampung Timur, Lampung 34192</span>
-          </p>
-          <p class="footer-contact-line">
-            <span class="icon-slot" data-icon="mail"></span>
-            <a href="mailto:kopdesmerahputihtamanendah@gmail.com">kopdesmerahputihtamanendah@gmail.com</a>
-          </p>
-          <p class="footer-contact-line">
-            <span class="icon-slot" data-icon="message-circle"></span>
-            <button type="button" class="footer-link-btn" onclick="bukaWA()">+62 895-7041-44149 (WhatsApp)</button>
-          </p>
-          <p class="footer-contact-line">
-            <span class="icon-slot" data-icon="clock"></span>
-            <span>Setiap Hari, 08.00 – 16.00 WIB</span>
-          </p>
-        </address>
-      </div>
-    </div>
-
-    <div class="footer-bottom">
-      <div class="container footer-bottom-inner">
-        <span>&copy; <span id="footerYear">2027</span> Koperasi Desa Merah Putih Taman Endah. Seluruh hak cipta dilindungi.</span>
-        <span>Desa Taman Endah &bull; Lampung Timur</span>
+      <div class="sf-bottom">
+        <span>&copy; <span id="footerYear">2027</span> Koperasi Desa Merah Putih Taman Endah.</span>
+        <div class="sf-bottom-right">
+          <button type="button" class="sf-admin-link" onclick="pilihMenu('kasir')">Kelola Toko (PIN)</button>
+          <span class="sf-sep">&bull;</span>
+          <button type="button" class="sf-admin-link" onclick="pilihMenu('laporan')">Laporan (PIN)</button>
+          <span class="sf-sep sf-sep-loc">&bull;</span>
+          <span class="sf-loc">Desa Taman Endah &bull; Lampung Timur</span>
+        </div>
       </div>
     </div>
   </footer>
