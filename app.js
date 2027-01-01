@@ -108,8 +108,15 @@ const PENGAWAS_DATA = [
   { nama: 'Eni Purwani', jabatan: 'Pengawas', inisial: 'EP', foto: '' } // isi mis. 'foto/eni.jpg'
 ];
 
+
 const MANAJER_DATA = [
-  { nama: 'Jaya Saputra, S.T.', jabatan: 'Manajer Operasional', inisial: 'JS', lead: true, foto: '' } // isi mis. 'foto/jaya.jpg'
+  { nama: 'Jaya Saputra, S.T.', jabatan: 'Manajer Operasional', inisial: 'JS', lead: true, foto: '' },
+  { nama: 'Coming Soon', jabatan: 'Asisten Manajer 1', inisial: 'AM', comingSoon: true, foto: '' },
+  { nama: 'Coming Soon', jabatan: 'Asisten Manajer 2', inisial: 'AM', comingSoon: true, foto: '' },
+  { nama: 'Coming Soon', jabatan: 'Kasir 1', inisial: 'KS', comingSoon: true, foto: '' },
+  { nama: 'Coming Soon', jabatan: 'Kasir 2', inisial: 'KS', comingSoon: true, foto: '' },
+  { nama: 'Coming Soon', jabatan: 'Pramuniaga 1', inisial: 'PM', comingSoon: true, foto: '' },
+  { nama: 'Coming Soon', jabatan: 'Pramuniaga 2', inisial: 'PM', comingSoon: true, foto: '' }
 ];
 
 const INFO_CATEGORIES = [
