@@ -161,6 +161,11 @@ body {
   100% { background-position: 200% 0; }
 }
 
+@keyframes syncPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
 /* CONTAINER UTAMA */
 .container { max-width: 1040px; margin: 16px auto; padding: 0 14px; }
 
@@ -333,11 +338,48 @@ input:focus, select:focus { outline: none; border-color: var(--primary); box-sha
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
   font-size: 12.5px;
   color: var(--muted);
   margin: 0 0 12px;
   padding: 0 2px;
   min-height: 20px;
+}
+
+.sync-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sync-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #94a3b8;
+  flex-shrink: 0;
+}
+
+.sync-dot.fresh { background: var(--success-dot); }
+.sync-dot.offline { background: var(--warning-dot); }
+.sync-dot.pulsing {
+  background: var(--warning-dot);
+  animation: syncPulse 1.1s ease-in-out infinite;
+}
+
+.sync-retry {
+  border: none;
+  background: transparent;
+  color: var(--primary);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 0 2px;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 /* GRID & KARTU PRODUK */
@@ -548,7 +590,7 @@ input:focus, select:focus { outline: none; border-color: var(--primary); box-sha
 
 .wa-float:hover { background: #15803d; transform: translateY(-2px); }
 
-/* PANEL KELOLA — SUB-TABS RINGAN & SELARAS */
+/* PANEL KELOLA — SUB-TABS */
 .sub-tabs {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -672,7 +714,7 @@ input:focus, select:focus { outline: none; border-color: var(--primary); box-sha
 .sr-btn.secondary:hover:not(:disabled) { background: var(--surface-subtle); border-color: #94a3b8; }
 .sr-btn:disabled { background: var(--bg); border-color: var(--border); color: #94a3b8; cursor: not-allowed; }
 
-/* KOTAK KERANJANG TENANG & RAPI */
+/* KOTAK KERANJANG */
 .cart-box {
   background: var(--success-soft);
   border: 1px solid var(--success-border);
