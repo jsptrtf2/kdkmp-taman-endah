@@ -357,7 +357,7 @@ function stokPillHtml(rawStok, compact) {
   return `<span class="stok-pill ${m.cls}${compact ? ' compact' : ''}"><span class="stok-dot" aria-hidden="true"></span>${esc(m.label)}</span>`;
 }
 
-// ---- LOGO, ERROR GAMBAR, KONTAK, STATUS WIB ----
+// ---- LOGO, ERROR GAMBAR & KONTAK ----
 function handleLogoError(img) {
   if (!img.dataset.fallbackTried) {
     img.dataset.fallbackTried = '1';
@@ -382,33 +382,6 @@ function handleImgError(img) {
 function handleMiniImgError(img) {
   const box = img.parentElement;
   if (box) box.innerHTML = PLACEHOLDER_SVG;
-}
-
-function getWibHour() {
-  try {
-    const h = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', hour12: false }).format(new Date());
-    return parseInt(h, 10);
-  } catch (e) {
-    return new Date().getHours();
-  }
-}
-
-function updateStatusToko() {
-  const jam = getWibHour();
-  const buka = jam >= 8 && jam < 16;
-  const badge = document.getElementById('toko-status');
-  const heroSt = document.getElementById('berandaStatusText');
-  if (badge) {
-    badge.innerHTML = buka
-      ? '<span class="status-dot" aria-hidden="true"></span>BUKA'
-      : '<span class="status-dot" aria-hidden="true"></span>TUTUP';
-    badge.className = buka ? 'status-badge' : 'status-badge tutup';
-    badge.title = buka ? 'Gerai buka (08.00 – 16.00 WIB)' : 'Gerai tutup (Buka 08.00 WIB)';
-  }
-  if (heroSt) {
-    heroSt.textContent = buka ? 'Status Gerai: Buka sekarang (WIB)' : 'Status Gerai: Tutup (buka 08.00 WIB)';
-    heroSt.className = buka ? 'hero-status-inline' : 'hero-status-inline tutup';
-  }
 }
 
 function bukaWA(customText) {
@@ -552,7 +525,6 @@ function hydratePageContent(pageKey) {
   const todayStr = getLocalTodayStr();
 
   if (pageKey === 'beranda') {
-    updateStatusToko();
     renderBerandaDynamic();
     renderUnitUsaha();
   } else if (pageKey === 'produk') {
@@ -2268,8 +2240,6 @@ window.addEventListener('hashchange', () => {
 });
 
 hydrateIcons();
-updateStatusToko();
-setInterval(updateStatusToko, 60000);
 document.getElementById('footerYear').textContent = String(new Date().getFullYear());
 syncAdminSessionUI();
 
