@@ -736,19 +736,44 @@ function renderUnitUsaha() {
   const full = document.getElementById('unitUsahaGrid');
 
   if (preview) {
-    preview.innerHTML = UNIT_USAHA_DATA.map(u => {
-      const isActive = u.status === 'on-progress';
-      return `
-        <article class="unit-mini-card${isActive ? ' active-unit' : ''}">
-          <div class="unit-mini-top">
-            <div class="unit-mini-icon">${lucideIcon(u.icon, 19)}</div>
-            <span class="unit-status-badge ${u.status}" style="margin:0;">${esc(u.statusLabel)}</span>
+    const activeUnit = UNIT_USAHA_DATA.find(u => u.status === 'on-progress');
+    const upcomingUnits = UNIT_USAHA_DATA.filter(u => u.status !== 'on-progress');
+    const prodMeta = hasLoadedProduk
+      ? `${allProduk.length} produk tercatat di katalog digital`
+      : 'Terintegrasi dengan katalog harga & stok digital';
+
+    const spotlightHtml = activeUnit ? `
+      <article class="unit-spotlight-card">
+        <div class="unit-spotlight-main">
+          <div class="unit-spotlight-icon">${lucideIcon(activeUnit.icon, 22)}</div>
+          <div class="unit-spotlight-copy">
+            <div class="unit-spotlight-head">
+              <strong>${esc(activeUnit.nama)}</strong>
+              <span class="unit-status-badge ${activeUnit.status}">${esc(activeUnit.statusLabel)}</span>
+            </div>
+            <p>${esc(activeUnit.deskripsi)}</p>
+            <span class="unit-spotlight-meta">${esc(prodMeta)}</span>
           </div>
-          <strong>${esc(u.nama)}</strong>
-          <p>${esc(u.deskripsi)}</p>
-        </article>
-      `;
-    }).join('');
+        </div>
+        ${activeUnit.ctaPage ? `<button type="button" class="btn btn-primary btn-sm unit-spotlight-cta" onclick="navigateTo('${activeUnit.ctaPage}')">${esc(activeUnit.ctaLabel)} ${lucideIcon('arrow-right', 15)}</button>` : ''}
+      </article>
+    ` : '';
+
+    const upcomingHtml = upcomingUnits.length ? `
+      <div class="unit-upcoming-wrap">
+        <div class="unit-upcoming-label">Rencana Unit Berikutnya (Coming Soon)</div>
+        <div class="unit-upcoming-strip">
+          ${upcomingUnits.map(u => `
+            <button type="button" class="unit-chip-card" onclick="navigateTo('unit-usaha')">
+              <span class="unit-chip-icon">${lucideIcon(u.icon, 16)}</span>
+              <span class="unit-chip-name">${esc(u.nama)}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    ` : '';
+
+    preview.innerHTML = `<div class="unit-preview-compact">${spotlightHtml}${upcomingHtml}</div>`;
   }
 
   if (full) {
