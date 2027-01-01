@@ -990,17 +990,16 @@ function renderPengelola() {
   }
   if (manajerEl) {
     manajerEl.innerHTML = MANAJER_DATA.map(p => `
-      <article class="team-card">
+      <article class="team-card${p.comingSoon ? ' is-coming-soon' : ''}">
         ${teamAvatarHtml(p)}
         <div class="team-info">
-          <div class="team-role">${esc(p.jabatan)}</div>
-          <div class="team-name">${esc(p.nama)}</div>
-          <div class="team-group">Operasional Harian Koperasi</div>
+          <div class="team-role${p.comingSoon ? ' neutral' : ''}">${esc(p.jabatan)}</div>
+          <div class="team-name${p.comingSoon ? ' coming-soon-text' : ''}">${esc(p.nama)}</div>
+          <div class="team-group">${p.comingSoon ? 'Segera Hadir' : 'Operasional Harian Koperasi'}</div>
         </div>
       </article>
     `).join('');
   }
-}
 
 function renderInformasiTabs() {
   const tabsEl = document.getElementById('infoFilterTabs');
