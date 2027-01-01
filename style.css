@@ -1757,3 +1757,429 @@ button.secondary-btn { height: 44px; padding: 0 18px; border: 1px solid var(--bo
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* ==== PERAMPINGAN BERANDA: UNIT USAHA, INFO BAR & FOOTER ==== */
+#berandaUnitGrid {
+  display: block !important;
+}
+
+.unit-preview-compact {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.unit-spotlight-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px 20px;
+  background: var(--surface, #ffffff);
+  border: 1px solid #fecaca;
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.unit-spotlight-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+  flex: 1;
+}
+
+.unit-spotlight-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #fef2f2;
+  color: #991b1b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.unit-spotlight-copy {
+  min-width: 0;
+}
+
+.unit-spotlight-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.unit-spotlight-head strong {
+  font-size: 16px;
+  color: #0f172a;
+}
+
+.unit-spotlight-head .unit-status-badge {
+  margin: 0;
+}
+
+.unit-spotlight-copy p {
+  margin: 0 0 6px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #475569;
+  max-width: 66ch;
+}
+
+.unit-spotlight-meta {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--success-text, #15803d);
+}
+
+.unit-spotlight-cta {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.unit-upcoming-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.unit-upcoming-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748b;
+}
+
+.unit-upcoming-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.unit-chip-card {
+  appearance: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  color: #334155;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.unit-chip-card:hover {
+  background: #ffffff;
+  border-color: #cbd5e1;
+}
+
+.unit-chip-icon {
+  color: #64748b;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.unit-chip-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+/* Info bar tipis di Beranda */
+.info-bar-section {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px 36px;
+}
+
+.info-bar-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.info-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.info-bar-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #e2e8f0;
+  color: #334155;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.info-bar-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.info-bar-copy strong {
+  font-size: 14px;
+  color: #0f172a;
+}
+
+.info-bar-copy span {
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+.info-bar-btn {
+  appearance: none;
+  font: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.info-bar-btn:hover {
+  border-color: #991b1b;
+  color: #991b1b;
+}
+
+/* Footer 3 kolom lapang */
+#siteFooter.site-footer-compact {
+  background: #ffffff;
+  border-top: 3px solid #991b1b;
+  margin-top: 24px;
+}
+
+.sf-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 36px 20px 20px;
+}
+
+.sf-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.55fr) minmax(0, 1.6fr);
+  gap: 36px;
+  align-items: start;
+}
+
+.sf-brand-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.sf-logo-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.sf-logo-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.sf-brand-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.3;
+}
+
+.sf-brand-ahu {
+  font-size: 11.5px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.sf-brand-tagline {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #64748b;
+  max-width: 38ch;
+}
+
+.sf-heading {
+  margin: 0 0 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #0f172a;
+}
+
+.sf-links,
+.sf-contact-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.sf-links button,
+.sf-contact-btn {
+  appearance: none;
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  color: #334155;
+  font-size: 13.5px;
+  text-align: left;
+}
+
+.sf-links button:hover,
+.sf-contact-btn:hover {
+  color: #991b1b;
+}
+
+.sf-contact-list li,
+.sf-contact-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #334155;
+}
+
+.sf-contact-icon {
+  color: #991b1b;
+  display: inline-flex;
+  margin-top: 1px;
+  flex-shrink: 0;
+}
+
+.sf-email-text {
+  white-space: nowrap;
+}
+
+.sf-bottom {
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  color: #64748b;
+}
+
+.sf-bottom-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.sf-admin-link {
+  appearance: none;
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-size: 12.5px;
+  color: #475569;
+  cursor: pointer;
+}
+
+.sf-admin-link:hover {
+  color: #991b1b;
+  text-decoration: underline;
+}
+
+.sf-sep {
+  color: #cbd5e1;
+}
+
+@media (max-width: 1024px) {
+  .unit-upcoming-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .sf-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .sf-col-contact {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 720px) {
+  .unit-spotlight-card,
+  .info-bar-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .unit-spotlight-cta,
+  .info-bar-btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .unit-upcoming-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .unit-upcoming-strip,
+  .sf-grid {
+    grid-template-columns: 1fr;
+  }
+  .sf-email-text {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .sf-sep-loc,
+  .sf-loc {
+    display: none;
+  }
+}
