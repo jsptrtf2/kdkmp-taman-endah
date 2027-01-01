@@ -1,6 +1,10 @@
-const API_URL = 'https://script.google.com/macros/s/AKfycbxiuTJTRw3no4B9AbNAF-uybMhHSu53HEbr87DRTwqP5_k-cetAXqNdX6y8RYJFgayxbA/exec'; 
+const API_URL = 'https://script.google.com/macros/s/AKfycbx2o5xLAYu81KvtThE1ikbah_7uXm4aMonKM19pLVrAHDLsBEjbOWjs3tjmG1JAeXpMRg/exec';
+const WA_ADMIN = '62895704144149';
 const LOGO_URL = 'https://jsptrtf2.github.io/kdkmp-taman-endah/foto/logo_kdkmp.png';
 const PER_PAGE = 12;
+
+const PRODUK_CACHE_KEY = 'kdkmp_produk_cache_v1';
+const PRODUK_CACHE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // batas simpan lokal 7 hari
 
 const CHART_COLORS = ['#991b1b', '#15803d', '#1d4ed8', '#d97706', '#64748b'];
 
@@ -19,6 +23,9 @@ const EMPTY_SVG =
 
 let allProduk = [];
 let hasLoadedProduk = false;
+let lastProdukSignature = '';
+let lastProdukSavedAt = 0;
+let produkFetchSeq = 0;
 let riwayatKelola = [];
 let cart = [];
 let restockCart = [];
@@ -81,6 +88,66 @@ async function apiPost(action, payload) {
   });
   if (!resp.ok) throw new Error('Koneksi server gagal (HTTP ' + resp.status + ').');
   return await parseJsonResponse(resp);
+}
+
+// ---- CACHE LOKAL (STALE-WHILE-REVALIDATE) ----
+function readProdukCache() {
+  try {
+    const raw = localStorage.getItem(PRODUK_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (
+      !parsed ||
+      parsed.apiUrl !== API_URL.trim() ||
+      !Array.isArray(parsed.data) ||
+      parsed.data.length === 0 ||
+      typeof parsed.savedAt !== 'number'
+    ) {
+      return null;
+    }
+    if (Date.now() - parsed.savedAt > PRODUK_CACHE_MAX_AGE_MS) return null;
+    return parsed;
+  } catch (e) {
+    return null;
+  }
+}
+
+function writeProdukCache(data, savedAt) {
+  try {
+    localStorage.setItem(PRODUK_CACHE_KEY, JSON.stringify({
+      v: 1,
+      apiUrl: API_URL.trim(),
+      savedAt: savedAt,
+      data: data
+    }));
+  } catch (e) {
+    // Abaikan jika localStorage dibatasi (misal WebView/kuota penuh)
+  }
+}
+
+function formatSyncTime(ts) {
+  if (!ts) return '';
+  const dt = new Date(ts);
+  const hh = String(dt.getHours()).padStart(2, '0');
+  const mm = String(dt.getMinutes()).padStart(2, '0');
+  if (dt.toDateString() === new Date().toDateString()) return hh + '.' + mm;
+  const dd = String(dt.getDate()).padStart(2, '0');
+  const mo = String(dt.getMonth() + 1).padStart(2, '0');
+  return dd + '/' + mo + ' ' + hh + '.' + mm;
+}
+
+function setSyncStatus(state, timeLabel) {
+  const el = document.getElementById('katalogSync');
+  if (!el) return;
+  if (state === 'syncing') {
+    el.innerHTML = `<span class="sync-dot pulsing" aria-hidden="true"></span>${timeLabel ? 'Data ' + esc(timeLabel) + ' &bull; ' : ''}Menyegarkan...`;
+  } else if (state === 'fresh') {
+    el.innerHTML = `<span class="sync-dot fresh" aria-hidden="true"></span>Diperbarui ${esc(timeLabel)} WIB`;
+  } else if (state === 'offline') {
+    el.innerHTML = `<span class="sync-dot offline" aria-hidden="true"></span>Data ${esc(timeLabel)} &bull; <button type="button" class="sync-retry" onclick="muatProduk()">Coba lagi</button>`;
+  } else {
+    el.innerHTML = '';
+  }
 }
 
 // ---- UTILITAS ----
@@ -333,48 +400,84 @@ function renderErrorState(detail) {
   `;
 }
 
-async function muatProduk() {
-  if (!hasLoadedProduk) renderSkeleton();
+function applyProdukData(data) {
+  allProduk = Array.isArray(data) ? data : [];
+  lastProdukSignature = JSON.stringify(allProduk);
 
+  // Sinkronisasi dropdown kategori Katalog & Input Penjualan
+  const katSet = [...new Set(allProduk.map(p => String(p.kategori || 'Lainnya').trim()))];
+  const katOptions = '<option value="">Semua Kategori</option>' +
+    katSet.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
+
+  const filterKatEl = document.getElementById('filterKat');
+  const prevKat = filterKatEl.value;
+  filterKatEl.innerHTML = katOptions;
+  if (prevKat && katSet.includes(prevKat)) filterKatEl.value = prevKat;
+
+  const kasirKatEl = document.getElementById('kasirKatFilter');
+  const prevKasirKat = kasirKatEl.value;
+  kasirKatEl.innerHTML = katOptions;
+  if (prevKasirKat && katSet.includes(prevKasirKat)) kasirKatEl.value = prevKasirKat;
+
+  // Sinkronisasi datalist kategori di Kelola Produk
+  const defaultKats = ['Subsidi', 'Non Subsidi'];
+  const mergedKats = [...new Set([...defaultKats, ...katSet])];
+  document.getElementById('katDatalist').innerHTML =
+    mergedKats.map(k => `<option value="${esc(k)}"></option>`).join('');
+
+  updateFilterControls();
+  renderKatalog(false);
+  renderCariKasir();
+  renderCariRestock();
+  renderKelolaProdukList();
+  renderCariOpname();
+  syncOpnameSelectedBox();
+}
+
+async function muatProduk() {
+  // 1. Tampilkan katalog terakhir dari localStorage seketika
+  if (!hasLoadedProduk) {
+    const cached = readProdukCache();
+    if (cached) {
+      hasLoadedProduk = true;
+      lastProdukSavedAt = cached.savedAt;
+      applyProdukData(cached.data);
+      setSyncStatus('syncing', formatSyncTime(cached.savedAt));
+    } else {
+      renderSkeleton();
+      setSyncStatus('clear');
+    }
+  } else {
+    setSyncStatus('syncing', formatSyncTime(lastProdukSavedAt));
+  }
+
+  // 2. Perbarui diam-diam di belakang layar dari Apps Script API
+  const reqId = ++produkFetchSeq;
   try {
     const data = await apiGetProduk();
+    if (reqId !== produkFetchSeq) return;
+
+    const now = Date.now();
+    const freshSig = JSON.stringify(data);
+    const changed = !hasLoadedProduk || freshSig !== lastProdukSignature;
+
     hasLoadedProduk = true;
-    allProduk = Array.isArray(data) ? data : [];
+    lastProdukSavedAt = now;
+    writeProdukCache(data, now);
 
-    // Sinkronisasi dropdown kategori Katalog & Input Penjualan
-    const katSet = [...new Set(allProduk.map(p => String(p.kategori || 'Lainnya').trim()))];
-    const katOptions = '<option value="">Semua Kategori</option>' +
-      katSet.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
-
-    const filterKatEl = document.getElementById('filterKat');
-    const prevKat = filterKatEl.value;
-    filterKatEl.innerHTML = katOptions;
-    if (prevKat && katSet.includes(prevKat)) filterKatEl.value = prevKat;
-
-    const kasirKatEl = document.getElementById('kasirKatFilter');
-    const prevKasirKat = kasirKatEl.value;
-    kasirKatEl.innerHTML = katOptions;
-    if (prevKasirKat && katSet.includes(prevKasirKat)) kasirKatEl.value = prevKasirKat;
-
-    // Sinkronisasi datalist kategori di Kelola Produk
-    const defaultKats = ['Subsidi', 'Non Subsidi'];
-    const mergedKats = [...new Set([...defaultKats, ...katSet])];
-    document.getElementById('katDatalist').innerHTML =
-      mergedKats.map(k => `<option value="${esc(k)}"></option>`).join('');
-
-    updateFilterControls();
-    renderKatalog(false);
-    renderCariKasir();
-    renderCariRestock();
-    renderKelolaProdukList();
-    renderCariOpname();
-    syncOpnameSelectedBox();
+    // Render ulang hanya bila ada perubahan agar layar tidak berkedip
+    if (changed) {
+      applyProdukData(data);
+    }
+    setSyncStatus('fresh', formatSyncTime(now));
   } catch (err) {
+    if (reqId !== produkFetchSeq) return;
     const msg = (err && err.message) ? err.message : '';
     if (!hasLoadedProduk) {
+      setSyncStatus('clear');
       renderErrorState(msg);
     } else {
-      showNotif('Gagal memperbarui data produk. ' + (msg || 'Menampilkan data terakhir.'), 'error');
+      setSyncStatus('offline', formatSyncTime(lastProdukSavedAt));
     }
   }
 }
