@@ -2,422 +2,1252 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#991b1b">
-  <title>Gerai KDKMP Desa Taman Endah</title>
-  <link rel="icon" type="image/png" href="https://jsptrtf2.github.io/kdkmp-taman-endah/foto/logo_kdkmp.png">
-  <link rel="stylesheet" href="style.css?v=3">
+  <meta name="description" content="Portal digital resmi Koperasi Desa Merah Putih (KDKMP) Taman Endah, Kecamatan Purbolinggo, Kabupaten Lampung Timur. Profil koperasi, katalog produk, unit usaha, struktur pengelola, dan informasi kegiatan.">
+  <title>KDKMP Taman Endah — Portal Digital Koperasi Desa Merah Putih</title>
+  <link rel="icon" type="image/png" href="foto/logo_kdkmp.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=4">
   <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
-  <script src="app.js?v=3" defer></script>
+  <script src="app.js?v=4" defer></script>
 </head>
 <body>
-  <header class="header">
-    <div class="header-inner">
-      <div class="brand">
-        <div class="brand-logo" id="logoBox"></div>
-        <div class="brand-text">
-          <h1>Gerai KDKMP Desa Taman Endah</h1>
-          <p>Katalog Harga &amp; Stok &bull; Buka Setiap Hari 08.00 – 16.00 WIB</p>
+  <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
+
+  <!-- HEADER UTAMA -->
+  <header class="site-header" id="siteHeader">
+    <div class="header-top">
+      <div class="header-inner">
+        <a href="#beranda" class="brand" onclick="navigateTo('beranda'); return false;" aria-label="Beranda KDKMP Taman Endah">
+          <div class="brand-logo" id="logoBox">
+            <img src="foto/logo_kdkmp.png" alt="Logo KDKMP Taman Endah" width="44" height="44" onerror="handleLogoError(this)">
+          </div>
+          <div class="brand-text">
+            <span class="brand-title">KDKMP Taman Endah</span>
+            <span class="brand-sub">Koperasi Desa Merah Putih</span>
+          </div>
+        </a>
+
+        <!-- NAVIGASI HORIZONTAL DESKTOP (>= 1024px) -->
+        <nav class="header-nav desktop-only" aria-label="Navigasi utama">
+          <a href="#beranda" class="hnav-link active" data-page="beranda" onclick="navigateTo('beranda'); return false;">Beranda</a>
+          <a href="#profil" class="hnav-link" data-page="profil" onclick="navigateTo('profil'); return false;">Profil</a>
+          <a href="#produk" class="hnav-link" data-page="produk" onclick="navigateTo('produk'); return false;">Produk</a>
+          <a href="#unit-usaha" class="hnav-link" data-page="unit-usaha" onclick="navigateTo('unit-usaha'); return false;">Unit Usaha</a>
+          <a href="#pengelola" class="hnav-link" data-page="pengelola" onclick="navigateTo('pengelola'); return false;">Pengelola</a>
+          <a href="#informasi" class="hnav-link" data-page="informasi" onclick="navigateTo('informasi'); return false;">Informasi</a>
+        </nav>
+
+        <div class="header-actions">
+          <div id="toko-status" class="status-badge" title="Jam operasional gerai 08.00 – 16.00 WIB">Memuat...</div>
+
+          <!-- MENU PORTAL ADMIN (TABLET & DESKTOP) -->
+          <div class="admin-menu-wrap tablet-up">
+            <button type="button" id="headerAdminBtn" class="admin-trigger" aria-expanded="false" aria-haspopup="menu" aria-controls="adminDropdown" onclick="toggleAdminMenu(event)">
+              <span class="icon-slot" data-icon="shield"></span>
+              <span class="admin-trigger-label">Admin</span>
+              <span id="adminSessionDot" class="session-dot hidden" aria-hidden="true"></span>
+            </button>
+            <div id="adminDropdown" class="admin-dropdown hidden" role="menu" aria-labelledby="headerAdminBtn">
+              <div class="admin-dd-head">
+                <span>Portal Pengelola</span>
+                <span class="admin-dd-note">Dilindungi PIN</span>
+              </div>
+              <button type="button" role="menuitem" class="admin-dd-item" onclick="closeAdminMenu(); pilihMenu('kasir')">
+                <span class="icon-slot" data-icon="sliders-horizontal"></span>
+                <span>
+                  <strong>Kelola Toko</strong>
+                  <small>Penjualan, stok &amp; katalog</small>
+                </span>
+              </button>
+              <button type="button" role="menuitem" class="admin-dd-item" onclick="closeAdminMenu(); pilihMenu('laporan')">
+                <span class="icon-slot" data-icon="bar-chart-3"></span>
+                <span>
+                  <strong>Laporan &amp; Grafik</strong>
+                  <small>Omzet, produk terlaris &amp; stok</small>
+                </span>
+              </button>
+              <div id="adminDropdownLockWrap" class="admin-dd-foot hidden">
+                <button type="button" role="menuitem" class="admin-dd-lock" onclick="closeAdminMenu(); kunciSesiAdmin()">
+                  <span class="icon-slot" data-icon="log-out"></span>
+                  Kunci Sesi Admin
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-      <div id="toko-status" class="status-badge">Memuat...</div>
     </div>
+
+    <!-- BAR NAVIGASI TABLET (768px - 1023px) -->
+    <nav class="tablet-subnav tablet-only" aria-label="Navigasi utama tablet">
+      <div class="tablet-subnav-inner">
+        <a href="#beranda" class="hnav-link tablet active" data-page="beranda" onclick="navigateTo('beranda'); return false;">Beranda</a>
+        <a href="#profil" class="hnav-link tablet" data-page="profil" onclick="navigateTo('profil'); return false;">Profil</a>
+        <a href="#produk" class="hnav-link tablet" data-page="produk" onclick="navigateTo('produk'); return false;">Produk</a>
+        <a href="#unit-usaha" class="hnav-link tablet" data-page="unit-usaha" onclick="navigateTo('unit-usaha'); return false;">Unit Usaha</a>
+        <a href="#pengelola" class="hnav-link tablet" data-page="pengelola" onclick="navigateTo('pengelola'); return false;">Pengelola</a>
+        <a href="#informasi" class="hnav-link tablet" data-page="informasi" onclick="navigateTo('informasi'); return false;">Informasi</a>
+      </div>
+    </nav>
   </header>
 
-  <main class="container">
-    <nav class="menu-grid" role="tablist" aria-label="Navigasi utama">
-      <button type="button" role="tab" aria-selected="true" class="menu-btn active" id="btn-katalog" onclick="pilihMenu('katalog')">
-        Produk
-      </button>
-      <button type="button" role="tab" aria-selected="false" class="menu-btn" id="btn-kasir" onclick="pilihMenu('kasir')">
-        Kelola
-      </button>
-      <button type="button" role="tab" aria-selected="false" class="menu-btn" id="btn-laporan" onclick="pilihMenu('laporan')">
-        Laporan
-      </button>
-    </nav>
+  <!-- KONTEN UTAMA -->
+  <main id="main-content" class="site-main">
+    <div id="notif" class="alert container-notif" role="status" aria-live="polite"></div>
 
-    <div id="notif" class="alert" role="status" aria-live="polite"></div>
+    <!-- ===================================================
+         HALAMAN A: BERANDA
+         =================================================== -->
+    <section id="page-beranda" class="page-panel">
+      <!-- HERO SECTION -->
+      <div class="hero-band">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow">Koperasi Desa Merah Putih &bull; Lampung Timur</p>
+            <h1 class="hero-title">Membangun Ekonomi Desa Bersama Koperasi</h1>
+            <p class="hero-desc">
+              KDKMP Taman Endah hadir sebagai wadah ekonomi kolektif masyarakat Desa Taman Endah untuk memperkuat akses kebutuhan pokok, transparansi layanan usaha, dan pengembangan potensi desa secara terorganisasi.
+            </p>
+            <div class="hero-cta">
+              <button type="button" class="btn btn-primary" onclick="navigateTo('produk')">
+                Lihat Produk
+                <span class="icon-slot" data-icon="arrow-right"></span>
+              </button>
+              <button type="button" class="btn btn-outline" onclick="navigateTo('profil')">
+                Profil Koperasi
+              </button>
+            </div>
+          </div>
 
-    <!-- TAB KATALOG PRODUK (PUBLIK) -->
-    <section id="tab-katalog" class="tab-panel" role="tabpanel" aria-labelledby="btn-katalog">
-      <div class="search-bar">
-        <div class="search-field">
-          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="8"></circle>
-            <path d="m21 21-4.3-4.3"></path>
-          </svg>
-          <input type="text" id="cariProduk" placeholder="Cari nama produk..." aria-label="Cari nama produk" oninput="onFilterChange()">
-          <button type="button" id="clearSearchBtn" class="search-clear hidden" aria-label="Hapus kata kunci" onclick="clearSearch()">&times;</button>
+          <aside class="hero-card" aria-label="Ringkasan identitas koperasi">
+            <div class="hero-card-top">
+              <div class="hero-logo-wrap">
+                <img src="foto/logo_kdkmp.png" alt="Logo Koperasi Desa Merah Putih Taman Endah" width="64" height="64" onerror="this.style.display='none'">
+              </div>
+              <div>
+                <div class="hero-card-kicker">Identitas Resmi</div>
+                <div class="hero-card-name">Koperasi Desa Merah Putih Taman Endah</div>
+              </div>
+            </div>
+            <dl class="hero-card-list">
+              <div class="hero-dl-row">
+                <dt>Nomor AHU</dt>
+                <dd class="mono-text">AHU-0061834.AH.01.29.TAHUN 2025</dd>
+              </div>
+              <div class="hero-dl-row">
+                <dt>Lokasi</dt>
+                <dd>Desa Taman Endah, Kec. Purbolinggo, Lampung Timur</dd>
+              </div>
+              <div class="hero-dl-row">
+                <dt>Jam Gerai</dt>
+                <dd>Setiap hari, 08.00 – 16.00 WIB</dd>
+              </div>
+            </dl>
+            <div class="hero-card-foot">
+              <span id="berandaStatusText" class="hero-status-inline">Memeriksa jam operasional...</span>
+              <a href="#unit-usaha" class="text-link-sm" onclick="navigateTo('unit-usaha'); return false;">Lihat Unit Usaha &rarr;</a>
+            </div>
+          </aside>
         </div>
-
-        <select id="filterKat" aria-label="Filter kategori" onchange="onFilterChange()">
-          <option value="">Semua Kategori</option>
-        </select>
-
-        <select id="sortProduk" aria-label="Urutkan produk" onchange="onFilterChange()">
-          <option value="">Urutan Default</option>
-          <option value="murah">Harga Termurah</option>
-          <option value="mahal">Harga Termahal</option>
-          <option value="stok">Stok Terbanyak</option>
-        </select>
-
-        <button type="button" id="btnResetFilter" class="btn-reset" disabled onclick="resetFilter()">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
-            <path d="M3 3v5h5"></path>
-          </svg>
-          Reset
-        </button>
       </div>
 
-      <div class="catalog-meta">
-        <span id="katalogInfo">Memuat daftar produk...</span>
-        <span id="katalogSync" class="sync-status" aria-live="polite"></span>
+      <!-- STATISTIK KOPERASI -->
+      <div class="container section-block stats-strip-wrap">
+        <div class="kpi-strip" aria-label="Statistik utama koperasi">
+          <div class="kpi-card">
+            <div class="kpi-icon"><span class="icon-slot" data-icon="users"></span></div>
+            <div class="kpi-body">
+              <div class="kpi-val">183</div>
+              <div class="kpi-label">Anggota Koperasi</div>
+              <div class="kpi-note">Tercatat aktif (orang)</div>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon"><span class="icon-slot" data-icon="layers"></span></div>
+            <div class="kpi-body">
+              <div class="kpi-val">6</div>
+              <div class="kpi-label">Unit Usaha</div>
+              <div class="kpi-note">1 berjalan &bull; 5 persiapan</div>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon"><span class="icon-slot" data-icon="package"></span></div>
+            <div class="kpi-body">
+              <div class="kpi-val" id="statProdukTotal">&mdash;</div>
+              <div class="kpi-label">Produk di Katalog</div>
+              <div class="kpi-note" id="statProdukTersedia">Memuat data stok...</div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div id="katalog-grid" class="grid" aria-busy="true"></div>
-      <nav id="pagination" class="pagination hidden" aria-label="Navigasi halaman katalog"></nav>
+      <!-- KATEGORI PRODUK UNGGULAN -->
+      <div class="container section-block">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Kategori Produk</h2>
+            <p class="section-sub">Telusuri ketersediaan barang kebutuhan pokok berdasarkan kategori gerai.</p>
+          </div>
+          <button type="button" class="btn-link" onclick="navigateTo('produk')">
+            Buka Katalog <span class="icon-slot" data-icon="chevron-right"></span>
+          </button>
+        </div>
+        <div id="berandaKategoriGrid" class="category-grid"></div>
+      </div>
+
+      <!-- PRODUK UNGGULAN / TERBARU -->
+      <div class="section-surface-band">
+        <div class="container section-block">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Produk di Gerai</h2>
+              <p class="section-sub">Harga dan stok tersinkronisasi langsung dari data Gerai Sembako KDKMP.</p>
+            </div>
+            <button type="button" class="btn-link" onclick="navigateTo('produk')">
+              Lihat Semua Produk <span class="icon-slot" data-icon="chevron-right"></span>
+            </button>
+          </div>
+          <div id="berandaProdukGrid" class="product-grid" aria-busy="true"></div>
+        </div>
+      </div>
+
+      <!-- PENGENALAN UNIT USAHA -->
+      <div class="container section-block">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Unit Usaha Koperasi</h2>
+            <p class="section-sub">Rencana dan pengembangan lini usaha untuk melayani kebutuhan anggota serta warga desa.</p>
+          </div>
+          <button type="button" class="btn-link" onclick="navigateTo('unit-usaha')">
+            Selengkapnya <span class="icon-slot" data-icon="chevron-right"></span>
+          </button>
+        </div>
+        <div id="berandaUnitGrid" class="unit-preview-grid"></div>
+      </div>
+
+      <!-- INFORMASI & KEGIATAN TERBARU -->
+      <div class="section-surface-band">
+        <div class="container section-block">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Informasi &amp; Kegiatan Terbaru</h2>
+              <p class="section-sub">Pengumuman resmi, agenda, dan dokumentasi kegiatan KDKMP Taman Endah.</p>
+            </div>
+            <button type="button" class="btn-link" onclick="navigateTo('informasi')">
+              Halaman Informasi <span class="icon-slot" data-icon="chevron-right"></span>
+            </button>
+          </div>
+          <div class="empty-editorial-card">
+            <div class="empty-editorial-icon"><span class="icon-slot" data-icon="newspaper"></span></div>
+            <div class="empty-editorial-body">
+              <h3>Belum Ada Publikasi Terbaru</h3>
+              <p>Pengumuman, berita kegiatan, program kerja, dan agenda resmi akan ditampilkan di bagian ini setelah dipublikasikan oleh pengurus koperasi.</p>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="navigateTo('informasi')">Buka Informasi</button>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <!-- TAB KELOLA (PIN PENGELOLA) -->
-    <section id="tab-kelola" class="tab-panel hidden" role="tabpanel" aria-labelledby="btn-kasir">
-      <div class="sub-tabs" role="tablist" aria-label="Sub-menu kelola">
-        <button type="button" role="tab" aria-selected="true" class="sub-btn active" id="subbtn-penjualan" onclick="pilihSubKelola('penjualan')">Input Penjualan</button>
-        <button type="button" role="tab" aria-selected="false" class="sub-btn" id="subbtn-restock" onclick="pilihSubKelola('restock')">Stok Masuk</button>
-        <button type="button" role="tab" aria-selected="false" class="sub-btn" id="subbtn-produk" onclick="pilihSubKelola('produk')">Kelola Produk</button>
-        <button type="button" role="tab" aria-selected="false" class="sub-btn" id="subbtn-opname" onclick="pilihSubKelola('opname')">Stok Opname</button>
+    <!-- ===================================================
+         HALAMAN B: PROFIL
+         =================================================== -->
+    <section id="page-profil" class="page-panel hidden">
+      <div class="page-header-band">
+        <div class="container">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="#beranda" onclick="navigateTo('beranda'); return false;">Beranda</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Profil</span>
+          </nav>
+          <h1 class="page-title">Profil Koperasi</h1>
+          <p class="page-subtitle">Mengenal identitas resmi, landasan legalitas, arah organisasi, serta potensi Desa Taman Endah.</p>
+        </div>
       </div>
 
-      <!-- SUB-MENU 1: INPUT PENJUALAN -->
-      <div id="sub-penjualan" class="card">
-        <h3 class="card-heading" style="margin-bottom:4px;">Input Data Penjualan</h3>
-        <p class="card-sub">Pilih produk, ketik jumlah langsung atau pakai tombol &minus; / +.</p>
+      <div class="container section-block editorial-layout">
+        <div class="editorial-main">
+          <!-- TENTANG KOPERASI -->
+          <article class="editorial-card" id="profil-tentang">
+            <div class="editorial-label">Tentang Koperasi</div>
+            <h2>Koperasi Desa Merah Putih Taman Endah</h2>
+            <p>
+              <strong>Koperasi Desa Merah Putih (KDKMP) Taman Endah</strong> adalah lembaga ekonomi berbasis desa yang berkedudukan di Desa Taman Endah, Kecamatan Purbolinggo, Kabupaten Lampung Timur, Provinsi Lampung. Saat ini koperasi menaungi <strong>183 anggota</strong> dan tengah mengembangkan enam bidang usaha terencana yang dimulai dari operasional <strong>Gerai Sembako</strong>.
+            </p>
+            <p>
+              Portal digital ini dibangun sebagai media informasi publik, transparansi harga dan stok barang gerai, serta direktori resmi kelembagaan bagi anggota koperasi dan masyarakat luas.
+            </p>
+          </article>
 
-        <label for="kasirTanggal">Tanggal Penjualan</label>
-        <div class="date-nav-group">
-          <button type="button" class="tool-btn" onclick="geserTanggalInput('kasirTanggal', -1, false)">&lsaquo; Kemarin</button>
-          <input type="date" id="kasirTanggal">
-          <button type="button" class="tool-btn" aria-label="Tanggal berikutnya" onclick="geserTanggalInput('kasirTanggal', 1, false)">&rsaquo;</button>
-          <button type="button" class="tool-btn" onclick="keHariIniInput('kasirTanggal', false)">Hari Ini</button>
+          <!-- SEJARAH KOPERASI -->
+          <article class="editorial-card" id="profil-sejarah">
+            <div class="editorial-label">Sejarah</div>
+            <h2>Sejarah Koperasi</h2>
+            <div class="content-placeholder">
+              <span class="icon-slot" data-icon="file-text"></span>
+              <div>
+                <strong>Narasi sejarah sedang disiapkan</strong>
+                <p>Kronologi pembentukan, musyawarah desa pendirian, dan tonggak perjalanan KDKMP Taman Endah akan diperbarui setelah naskah resmi disahkan oleh pengurus. Legalitas pendirian tercatat pada tahun 2025 dengan nomor AHU-0061834.AH.01.29.TAHUN 2025.</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- VISI & MISI -->
+          <article class="editorial-card" id="profil-visi-misi">
+            <div class="editorial-label">Arah Organisasi</div>
+            <h2>Visi dan Misi</h2>
+            <div class="vm-grid">
+              <div class="vm-box">
+                <h3>Visi</h3>
+                <p class="placeholder-text">Rumusan visi resmi KDKMP Taman Endah akan dicantumkan di sini sesuai ketetapan Rapat Anggota dan dokumen resmi koperasi.</p>
+              </div>
+              <div class="vm-box">
+                <h3>Misi</h3>
+                <p class="placeholder-text">Poin-poin misi resmi koperasi sedang menunggu finalisasi redaksi dari pengurus untuk dipublikasikan secara akurat.</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- TUJUAN KOPERASI -->
+          <article class="editorial-card" id="profil-tujuan">
+            <div class="editorial-label">Tujuan</div>
+            <h2>Tujuan Koperasi</h2>
+            <div class="content-placeholder">
+              <span class="icon-slot" data-icon="target"></span>
+              <div>
+                <strong>Menunggu pencantuman redaksi AD/ART</strong>
+                <p>Rincian tujuan resmi berdasarkan Anggaran Dasar dan Anggaran Rumah Tangga (AD/ART) KDKMP Taman Endah akan ditambahkan oleh pengelola portal.</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- POTENSI DESA TAMAN ENDAH -->
+          <article class="editorial-card" id="profil-potensi">
+            <div class="editorial-label">Wilayah Kerja</div>
+            <h2>Potensi Desa Taman Endah</h2>
+            <div class="content-placeholder">
+              <span class="icon-slot" data-icon="map-pin"></span>
+              <div>
+                <strong>Data potensi desa belum dipublikasikan</strong>
+                <p>Informasi sektor unggulan masyarakat, komoditas pertanian, UMKM lokal, dan gambaran geografis Desa Taman Endah, Kecamatan Purbolinggo akan ditampilkan setelah data resmi tersedia dari pemerintah desa dan pengurus.</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- DOKUMENTASI KEGIATAN -->
+          <article class="editorial-card" id="profil-dokumentasi">
+            <div class="editorial-label">Galeri</div>
+            <h2>Dokumentasi Kegiatan</h2>
+            <div class="empty-gallery">
+              <div class="empty-gallery-icon"><span class="icon-slot" data-icon="image"></span></div>
+              <h3>Belum Ada Dokumentasi</h3>
+              <p>Foto kegiatan resmi musyawarah, rapat anggota, dan operasional gerai akan diunggah di bagian ini oleh pengelola koperasi.</p>
+            </div>
+          </article>
         </div>
 
-        <label for="kasirCari">Cari &amp; Tambah Produk</label>
-        <div class="kelola-search-row with-filter">
-          <input type="text" id="kasirCari" placeholder="Ketik nama, ID, atau kategori produk..." oninput="renderCariKasir()">
-          <select id="kasirKatFilter" aria-label="Filter kategori penjualan" onchange="renderCariKasir()">
+        <!-- SIDEBAR IDENTITAS & LEGALITAS -->
+        <aside class="editorial-aside" id="profil-legalitas" aria-label="Identitas dan legalitas koperasi">
+          <div class="identity-panel">
+            <div class="identity-panel-head">
+              <span class="icon-slot" data-icon="landmark"></span>
+              <h3>Identitas &amp; Legalitas</h3>
+            </div>
+            <dl class="spec-list">
+              <div class="spec-row">
+                <dt>Nama Resmi</dt>
+                <dd>Koperasi Desa Merah Putih Taman Endah</dd>
+              </div>
+              <div class="spec-row">
+                <dt>Nama Singkat</dt>
+                <dd>KDKMP Taman Endah</dd>
+              </div>
+              <div class="spec-row">
+                <dt>Nomor Legalitas (AHU)</dt>
+                <dd class="mono-text">AHU-0061834.AH.01.29.TAHUN 2025</dd>
+              </div>
+              <div class="spec-row">
+                <dt>Jumlah Anggota</dt>
+                <dd>183 orang</dd>
+              </div>
+              <div class="spec-row">
+                <dt>Alamat Kantor &amp; Gerai</dt>
+                <dd>Jl. Pardi Sumarto, Desa Taman Endah, Kecamatan Purbolinggo, Kabupaten Lampung Timur, Lampung 34192</dd>
+              </div>
+              <div class="spec-row">
+                <dt>Email Resmi</dt>
+                <dd><a href="mailto:kopdesmerahputihtamanendah@gmail.com" class="break-link">kopdesmerahputihtamanendah@gmail.com</a></dd>
+              </div>
+              <div class="spec-row">
+                <dt>WhatsApp Layanan</dt>
+                <dd><button type="button" class="text-btn-link" onclick="bukaWA()">+62 895-7041-44149</button></dd>
+              </div>
+              <div class="spec-row">
+                <dt>Jam Operasional Gerai</dt>
+                <dd>Setiap Hari, 08.00 – 16.00 WIB</dd>
+              </div>
+            </dl>
+            <div class="identity-panel-actions">
+              <button type="button" class="btn btn-primary btn-block" onclick="bukaWA()">
+                <span class="icon-slot" data-icon="message-circle"></span>
+                Hubungi via WhatsApp
+              </button>
+              <button type="button" class="btn btn-outline btn-block" onclick="navigateTo('pengelola')">
+                Lihat Struktur Pengelola
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         HALAMAN C: PRODUK (KATALOG PUBLIK)
+         =================================================== -->
+    <section id="page-produk" class="page-panel hidden">
+      <div class="page-header-band">
+        <div class="container page-header-flex">
+          <div>
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="#beranda" onclick="navigateTo('beranda'); return false;">Beranda</a>
+              <span aria-hidden="true">/</span>
+              <span aria-current="page">Produk</span>
+            </nav>
+            <h1 class="page-title">Katalog Produk</h1>
+            <p class="page-subtitle">Informasi harga terbaru dan ketersediaan stok di Gerai Sembako KDKMP Taman Endah. Portal ini bersifat katalog informasi — pembelian dilakukan langsung di gerai.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="container section-block">
+        <!-- FILTER CHIPS CEPAT -->
+        <div id="catalogChips" class="chip-row" role="group" aria-label="Filter cepat produk"></div>
+
+        <!-- BAR PENCARIAN & SORTING -->
+        <div class="search-bar">
+          <div class="search-field">
+            <span class="search-icon icon-slot" data-icon="search"></span>
+            <input type="text" id="cariProduk" placeholder="Cari nama produk..." aria-label="Cari nama produk" oninput="onFilterChange()">
+            <button type="button" id="clearSearchBtn" class="search-clear hidden" aria-label="Hapus kata kunci" onclick="clearSearch()">&times;</button>
+          </div>
+
+          <select id="filterKat" aria-label="Filter kategori" onchange="onFilterChange()">
             <option value="">Semua Kategori</option>
           </select>
-        </div>
-        <div class="sr-meta">
-          <span id="kasirCountMeta">Memuat produk...</span>
-        </div>
-        <div id="kasirHasilCari" class="search-results"></div>
 
-        <div class="cart-box">
-          <div class="cart-header">
-            <span class="cart-title">Daftar Produk Terjual</span>
-            <button type="button" id="btnKosongkanCart" class="btn-text-danger" disabled onclick="kosongkanCart()">Kosongkan</button>
-          </div>
-          <div id="cartList" style="margin-top:4px; font-size:13px; color:#475569;">Belum ada produk dipilih.</div>
-          <div class="cart-total">
-            <span>Total Omzet</span>
-            <span id="cartTotal" style="color:#15803d;">Rp0</span>
-          </div>
+          <select id="sortProduk" aria-label="Urutkan produk" onchange="onFilterChange()">
+            <option value="">Urutan Default</option>
+            <option value="murah">Harga Termurah</option>
+            <option value="mahal">Harga Termahal</option>
+            <option value="az">Nama (A – Z)</option>
+            <option value="za">Nama (Z – A)</option>
+            <option value="stok">Stok Terbanyak</option>
+          </select>
+
+          <button type="button" id="btnResetFilter" class="btn-reset" disabled onclick="resetFilter()">
+            <span class="icon-slot" data-icon="rotate-ccw"></span>
+            Reset
+          </button>
         </div>
 
-        <label for="kasirCatatan">Catatan (Opsional)</label>
-        <input type="text" id="kasirCatatan" placeholder="Contoh: Rekap sore">
+        <div class="catalog-meta">
+          <span id="katalogInfo">Memuat daftar produk...</span>
+          <span id="katalogSync" class="sync-status" aria-live="polite"></span>
+        </div>
 
-        <button type="button" id="btnSimpanJual" class="primary" disabled onclick="simpanJual()">Simpan Penjualan</button>
+        <div id="katalog-grid" class="product-grid" aria-busy="true"></div>
+        <nav id="pagination" class="pagination hidden" aria-label="Navigasi halaman katalog"></nav>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         HALAMAN D: UNIT USAHA
+         =================================================== -->
+    <section id="page-unit-usaha" class="page-panel hidden">
+      <div class="page-header-band">
+        <div class="container">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="#beranda" onclick="navigateTo('beranda'); return false;">Beranda</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Unit Usaha</span>
+          </nav>
+          <h1 class="page-title">Unit Usaha</h1>
+          <p class="page-subtitle">Portofolio enam bidang usaha Koperasi Desa Merah Putih Taman Endah beserta status pengembangannya saat ini.</p>
+        </div>
       </div>
 
-      <!-- SUB-MENU 2: STOK BARANG MASUK (MULTI-PRODUK) -->
-      <div id="sub-restock" class="hidden">
-        <div class="card">
-          <h3 class="card-heading" style="margin-bottom:4px;">Input Stok Barang Masuk</h3>
-          <p class="card-sub">Bisa mencatat beberapa produk kiriman sekaligus dalam satu kali simpan.</p>
+      <div class="container section-block">
+        <div class="unit-summary-bar">
+          <div class="unit-sum-item">
+            <span class="unit-status-dot on-progress"></span>
+            <span><strong>1 Unit</strong> On Progress</span>
+          </div>
+          <div class="unit-sum-item">
+            <span class="unit-status-dot coming-soon"></span>
+            <span><strong>5 Unit</strong> Coming Soon</span>
+          </div>
+        </div>
 
-          <label for="restockTanggal">Tanggal Masuk</label>
+        <div id="unitUsahaGrid" class="unit-grid"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         HALAMAN E: PENGELOLA
+         =================================================== -->
+    <section id="page-pengelola" class="page-panel hidden">
+      <div class="page-header-band">
+        <div class="container">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="#beranda" onclick="navigateTo('beranda'); return false;">Beranda</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Pengelola</span>
+          </nav>
+          <h1 class="page-title">Struktur Pengelola</h1>
+          <p class="page-subtitle">Susunan pengurus, pengawas, dan manajer operasional Koperasi Desa Merah Putih Taman Endah.</p>
+        </div>
+      </div>
+
+      <div class="container section-block">
+        <!-- BAGAN STRUKTUR ORGANISASI RINGKAS -->
+        <div class="org-overview">
+          <h2 class="section-title-sm">Tata Kelola Organisasi</h2>
+          <div class="org-flow">
+            <div class="org-node">
+              <span class="org-node-label">Pengawasan</span>
+              <strong>Badan Pengawas (3 Orang)</strong>
+            </div>
+            <div class="org-connector" aria-hidden="true"></div>
+            <div class="org-node primary">
+              <span class="org-node-label">Kepengurusan</span>
+              <strong>Pengurus Koperasi (5 Orang)</strong>
+            </div>
+            <div class="org-connector" aria-hidden="true"></div>
+            <div class="org-node">
+              <span class="org-node-label">Operasional</span>
+              <strong>Manajer Operasional (1 Orang)</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- PENGURUS -->
+        <div class="dir-section">
+          <div class="dir-head">
+            <h2>Pengurus</h2>
+            <span class="dir-count">5 orang</span>
+          </div>
+          <div id="pengurusGrid" class="team-grid"></div>
+        </div>
+
+        <!-- PENGAWAS -->
+        <div class="dir-section">
+          <div class="dir-head">
+            <h2>Pengawas</h2>
+            <span class="dir-count">3 orang</span>
+          </div>
+          <div id="pengawasGrid" class="team-grid team-grid-3"></div>
+        </div>
+
+        <!-- MANAJER OPERASIONAL -->
+        <div class="dir-section">
+          <div class="dir-head">
+            <h2>Manajer Operasional</h2>
+            <span class="dir-count">1 orang</span>
+          </div>
+          <div id="manajerGrid" class="team-grid team-grid-single"></div>
+        </div>
+
+        <p class="dir-note">
+          <span class="icon-slot" data-icon="info"></span>
+          Tampilan menggunakan inisial nama resmi sebagai placeholder. Foto profil resmi akan ditambahkan setelah dokumentasi dari masing-masing pengurus tersedia.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         HALAMAN F: INFORMASI
+         =================================================== -->
+    <section id="page-informasi" class="page-panel hidden">
+      <div class="page-header-band">
+        <div class="container">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="#beranda" onclick="navigateTo('beranda'); return false;">Beranda</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Informasi</span>
+          </nav>
+          <h1 class="page-title">Informasi &amp; Kegiatan</h1>
+          <p class="page-subtitle">Pusat pengumuman resmi, berita kegiatan, dokumentasi, informasi produk baru, program, dan agenda koperasi.</p>
+        </div>
+      </div>
+
+      <div class="container section-block editorial-layout">
+        <div class="editorial-main">
+          <div id="infoFilterTabs" class="info-tabs" role="tablist" aria-label="Kategori informasi"></div>
+          <div id="infoContentArea"></div>
+        </div>
+
+        <aside class="editorial-aside" aria-label="Saluran informasi resmi">
+          <div class="identity-panel">
+            <div class="identity-panel-head">
+              <span class="icon-slot" data-icon="phone"></span>
+              <h3>Saluran Informasi Resmi</h3>
+            </div>
+            <p class="aside-desc">Untuk pertanyaan terkait keanggotaan, operasional gerai, maupun informasi kegiatan resmi, silakan hubungi pengurus melalui saluran berikut:</p>
+            <dl class="spec-list">
+              <div class="spec-row">
+                <dt>Email</dt>
+                <dd>
+                  <a href="mailto:kopdesmerahputihtamanendah@gmail.com" class="break-link">kopdesmerahputihtamanendah@gmail.com</a>
+                  <button type="button" class="copy-inline-btn" onclick="salinEmailResmi()">Salin email</button>
+                </dd>
+              </div>
+              <div class="spec-row">
+                <dt>WhatsApp Admin</dt>
+                <dd><button type="button" class="text-btn-link" onclick="bukaWA()">+62 895-7041-44149</button></dd>
+              </div>
+              <div class="spec-row">
+                <dt>Alamat</dt>
+                <dd>Jl. Pardi Sumarto, Desa Taman Endah, Kec. Purbolinggo, Kab. Lampung Timur, Lampung 34192</dd>
+              </div>
+              <div class="spec-row">
+                <dt>Jam Gerai</dt>
+                <dd>Setiap Hari, 08.00 – 16.00 WIB</dd>
+              </div>
+            </dl>
+            <div class="identity-panel-actions">
+              <button type="button" class="btn btn-primary btn-block" onclick="bukaWA()">
+                <span class="icon-slot" data-icon="message-circle"></span>
+                Hubungi via WhatsApp
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         AREA ADMIN: KELOLA TOKO (TERLINDUNGI PIN)
+         =================================================== -->
+    <section id="tab-kelola" class="page-panel hidden" aria-label="Panel Kelola Toko">
+      <div class="page-header-band admin-band">
+        <div class="container admin-head-row">
+          <div>
+            <div class="admin-eyebrow"><span class="icon-slot" data-icon="shield-check"></span> Area Pengelola &bull; Terautentikasi PIN</div>
+            <h1 class="page-title">Kelola Toko</h1>
+          </div>
+          <div class="admin-head-actions">
+            <button type="button" class="btn btn-outline btn-sm" onclick="pilihMenu('laporan')">
+              <span class="icon-slot" data-icon="bar-chart-3"></span>
+              Laporan
+            </button>
+            <button type="button" class="btn btn-danger-outline btn-sm" onclick="kunciSesiAdmin()">
+              <span class="icon-slot" data-icon="lock"></span>
+              Kunci Sesi
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="container section-block admin-container">
+        <div class="sub-tabs" role="tablist" aria-label="Sub-menu kelola">
+          <button type="button" role="tab" aria-selected="true" class="sub-btn active" id="subbtn-penjualan" onclick="pilihSubKelola('penjualan')">Input Penjualan</button>
+          <button type="button" role="tab" aria-selected="false" class="sub-btn" id="subbtn-restock" onclick="pilihSubKelola('restock')">Stok Masuk</button>
+          <button type="button" role="tab" aria-selected="false" class="sub-btn" id="subbtn-produk" onclick="pilihSubKelola('produk')">Kelola Produk</button>
+          <button type="button" role="tab" aria-selected="false" class="sub-btn" id="subbtn-opname" onclick="pilihSubKelola('opname')">Stok Opname</button>
+        </div>
+
+        <!-- SUB-MENU 1: INPUT PENJUALAN -->
+        <div id="sub-penjualan" class="card">
+          <h3 class="card-heading">Input Data Penjualan</h3>
+          <p class="card-sub">Pilih produk, ketik jumlah langsung atau pakai tombol &minus; / +.</p>
+
+          <label for="kasirTanggal">Tanggal Penjualan</label>
           <div class="date-nav-group">
-            <button type="button" class="tool-btn" onclick="geserTanggalInput('restockTanggal', -1, false)">&lsaquo; Kemarin</button>
-            <input type="date" id="restockTanggal">
-            <button type="button" class="tool-btn" aria-label="Tanggal berikutnya" onclick="geserTanggalInput('restockTanggal', 1, false)">&rsaquo;</button>
-            <button type="button" class="tool-btn" onclick="keHariIniInput('restockTanggal', false)">Hari Ini</button>
+            <button type="button" class="tool-btn" onclick="geserTanggalInput('kasirTanggal', -1, false)">&lsaquo; Kemarin</button>
+            <input type="date" id="kasirTanggal">
+            <button type="button" class="tool-btn" aria-label="Tanggal berikutnya" onclick="geserTanggalInput('kasirTanggal', 1, false)">&rsaquo;</button>
+            <button type="button" class="tool-btn" onclick="keHariIniInput('kasirTanggal', false)">Hari Ini</button>
           </div>
 
-          <label for="restockCari">Cari &amp; Pilih Produk</label>
-          <input type="text" id="restockCari" placeholder="Ketik nama atau ID produk..." oninput="renderCariRestock()">
+          <label for="kasirCari">Cari &amp; Tambah Produk</label>
+          <div class="kelola-search-row with-filter">
+            <input type="text" id="kasirCari" placeholder="Ketik nama, ID, atau kategori produk..." oninput="renderCariKasir()">
+            <select id="kasirKatFilter" aria-label="Filter kategori penjualan" onchange="renderCariKasir()">
+              <option value="">Semua Kategori</option>
+            </select>
+          </div>
           <div class="sr-meta">
-            <span id="restockCountMeta">Memuat produk...</span>
+            <span id="kasirCountMeta">Memuat produk...</span>
           </div>
-          <div id="restockHasilCari" class="search-results"></div>
+          <div id="kasirHasilCari" class="search-results"></div>
 
-          <div class="cart-box neutral">
+          <div class="cart-box">
             <div class="cart-header">
-              <span class="cart-title">Daftar Barang Masuk</span>
-              <button type="button" id="btnKosongkanRestock" class="btn-text-danger" disabled onclick="kosongkanRestockCart()">Kosongkan</button>
+              <span class="cart-title">Daftar Produk Terjual</span>
+              <button type="button" id="btnKosongkanCart" class="btn-text-danger" disabled onclick="kosongkanCart()">Kosongkan</button>
             </div>
-            <div id="restockCartList" style="margin-top:4px; font-size:13px; color:#475569;">Belum ada produk dipilih.</div>
+            <div id="cartList" class="cart-list-empty">Belum ada produk dipilih.</div>
             <div class="cart-total">
-              <span>Total Unit Masuk</span>
-              <span id="restockCartSummary">0 unit</span>
+              <span>Total Omzet</span>
+              <span id="cartTotal" class="text-green">Rp0</span>
             </div>
           </div>
 
-          <label for="restockKet">Keterangan / Supplier (Opsional)</label>
-          <input type="text" id="restockKet" placeholder="Contoh: Bulog / Kiriman minggu 2">
+          <label for="kasirCatatan">Catatan (Opsional)</label>
+          <input type="text" id="kasirCatatan" placeholder="Contoh: Rekap sore">
 
-          <button type="button" id="btnSimpanRestock" class="primary" disabled onclick="simpanRestockMulti()">Simpan Stok Masuk</button>
+          <button type="button" id="btnSimpanJual" class="primary" disabled onclick="simpanJual()">Simpan Penjualan</button>
         </div>
 
-        <div class="card">
-          <div class="card-title-row">
-            <div>
-              <h3 class="card-heading">Riwayat Stok Masuk &amp; Penyesuaian Terbaru</h3>
-              <p class="card-sub">10 catatan terakhir di sheet Stok_Masuk</p>
-            </div>
-            <button type="button" class="tool-btn" onclick="muatRiwayatStokKelola()">Refresh</button>
-          </div>
-          <div id="kelolaRiwayatStokList" class="scroll-list muted-note">Memuat...</div>
-        </div>
-      </div>
+        <!-- SUB-MENU 2: STOK BARANG MASUK -->
+        <div id="sub-restock" class="hidden">
+          <div class="card">
+            <h3 class="card-heading">Input Stok Barang Masuk</h3>
+            <p class="card-sub">Bisa mencatat beberapa produk kiriman sekaligus dalam satu kali simpan.</p>
 
-      <!-- SUB-MENU 3: KELOLA PRODUK (TAMBAH / EDIT / HAPUS) -->
-      <div id="sub-produk" class="hidden">
-        <div class="card">
-          <div class="card-title-row">
-            <div>
-              <h3 id="prodFormTitle" class="card-heading">Tambah Produk Baru</h3>
-              <p class="card-sub">Perubahan langsung tersimpan ke sheet Produk.</p>
+            <label for="restockTanggal">Tanggal Masuk</label>
+            <div class="date-nav-group">
+              <button type="button" class="tool-btn" onclick="geserTanggalInput('restockTanggal', -1, false)">&lsaquo; Kemarin</button>
+              <input type="date" id="restockTanggal">
+              <button type="button" class="tool-btn" aria-label="Tanggal berikutnya" onclick="geserTanggalInput('restockTanggal', 1, false)">&rsaquo;</button>
+              <button type="button" class="tool-btn" onclick="keHariIniInput('restockTanggal', false)">Hari Ini</button>
             </div>
-            <span id="prodEditModeBadge" class="count-chip edit hidden">Mode Edit</span>
-          </div>
 
-          <div class="form-grid-2">
-            <div>
-              <label for="prodId">ID Produk (Opsional)</label>
-              <input type="text" id="prodId" placeholder="Otomatis (misal: P019)">
+            <label for="restockCari">Cari &amp; Pilih Produk</label>
+            <input type="text" id="restockCari" placeholder="Ketik nama atau ID produk..." oninput="renderCariRestock()">
+            <div class="sr-meta">
+              <span id="restockCountMeta">Memuat produk...</span>
             </div>
-            <div>
-              <label for="prodKategori">Kategori</label>
-              <input type="text" id="prodKategori" list="katDatalist" value="Non Subsidi" placeholder="Subsidi / Non Subsidi">
-              <datalist id="katDatalist">
-                <option value="Subsidi"></option>
-                <option value="Non Subsidi"></option>
-              </datalist>
-            </div>
-          </div>
+            <div id="restockHasilCari" class="search-results"></div>
 
-          <label for="prodNama">Nama Produk</label>
-          <input type="text" id="prodNama" placeholder="Contoh: Minyak Goreng 1L">
-
-          <div class="form-grid-2">
-            <div>
-              <label for="prodHarga">Harga Jual (Rp)</label>
-              <input type="number" id="prodHarga" min="0" placeholder="Misal: 17000">
+            <div class="cart-box neutral">
+              <div class="cart-header">
+                <span class="cart-title">Daftar Barang Masuk</span>
+                <button type="button" id="btnKosongkanRestock" class="btn-text-danger" disabled onclick="kosongkanRestockCart()">Kosongkan</button>
+              </div>
+              <div id="restockCartList" class="cart-list-empty">Belum ada produk dipilih.</div>
+              <div class="cart-total">
+                <span>Total Unit Masuk</span>
+                <span id="restockCartSummary">0 unit</span>
+              </div>
             </div>
-            <div id="prodStokWrap">
-              <label for="prodStokAwal">Stok Awal</label>
-              <input type="number" id="prodStokAwal" min="0" value="0">
-            </div>
-          </div>
-          <div id="prodEditStokNote" class="form-hint hidden">Untuk mengubah jumlah stok saat edit, gunakan menu <strong>Input Penjualan</strong>, <strong>Stok Masuk</strong>, atau <strong>Stok Opname</strong>.</div>
 
-          <label for="prodFoto">URL Foto Produk (Opsional)</label>
-          <div class="foto-input-row">
-            <input type="url" id="prodFoto" placeholder="https://..." oninput="updateFotoPreview()">
-            <div id="prodFotoPreview" class="foto-preview-box"></div>
+            <label for="restockKet">Keterangan / Supplier (Opsional)</label>
+            <input type="text" id="restockKet" placeholder="Contoh: Bulog / Kiriman minggu 2">
+
+            <button type="button" id="btnSimpanRestock" class="primary" disabled onclick="simpanRestockMulti()">Simpan Stok Masuk</button>
           </div>
 
-          <div class="form-actions">
-            <button type="button" id="btnBatalEditProd" class="secondary-btn hidden" onclick="resetFormProduk()">Batal Edit</button>
-            <button type="button" id="btnSimpanProd" class="primary" onclick="simpanFormProduk()">Tambah Produk</button>
+          <div class="card">
+            <div class="card-title-row">
+              <div>
+                <h3 class="card-heading">Riwayat Stok Masuk &amp; Penyesuaian Terbaru</h3>
+                <p class="card-sub">10 catatan terakhir di sheet Stok_Masuk</p>
+              </div>
+              <button type="button" class="tool-btn" onclick="muatRiwayatStokKelola()">Refresh</button>
+            </div>
+            <div id="kelolaRiwayatStokList" class="scroll-list muted-note">Memuat...</div>
           </div>
         </div>
 
-        <div class="card">
-          <div class="card-title-row">
-            <h3 class="card-heading">Daftar Produk</h3>
-            <span id="kelolaProdCount" class="count-chip">0 produk</span>
-          </div>
-          <input type="text" id="kelolaProdCari" placeholder="Cari produk untuk diedit atau dihapus..." oninput="renderKelolaProdukList()" style="margin-bottom:8px;">
-          <div id="kelolaProdList" class="scroll-list muted-note" style="max-height:360px;">Memuat...</div>
-        </div>
-      </div>
-
-      <!-- SUB-MENU 4: STOK OPNAME -->
-      <div id="sub-opname" class="hidden">
-        <div class="card">
-          <h3 class="card-heading" style="margin-bottom:4px;">Stok Opname (Koreksi Fisik)</h3>
-          <p class="card-sub">Sesuaikan stok sistem dengan hasil hitung fisik barang rusak, hilang, atau selisih.</p>
-
-          <label for="opnameTanggal">Tanggal Opname</label>
-          <div class="date-nav-group">
-            <button type="button" class="tool-btn" onclick="geserTanggalInput('opnameTanggal', -1, false)">&lsaquo; Kemarin</button>
-            <input type="date" id="opnameTanggal">
-            <button type="button" class="tool-btn" aria-label="Tanggal berikutnya" onclick="geserTanggalInput('opnameTanggal', 1, false)">&rsaquo;</button>
-            <button type="button" class="tool-btn" onclick="keHariIniInput('opnameTanggal', false)">Hari Ini</button>
-          </div>
-
-          <label for="opnameCari">Pilih Produk yang Dikoreksi</label>
-          <input type="text" id="opnameCari" placeholder="Ketik nama atau ID produk..." oninput="renderCariOpname()">
-          <div class="sr-meta">
-            <span id="opnameCountMeta">Memuat produk...</span>
-          </div>
-          <div id="opnameHasilCari" class="search-results"></div>
-
-          <div id="opnameSelectedBox" class="opname-box hidden">
-            <div class="opname-head">
-              <div id="opnameSelectedInfo"></div>
-              <button type="button" class="btn-text-danger" onclick="opnameSelectedId=''; syncOpnameSelectedBox();">Tutup</button>
+        <!-- SUB-MENU 3: KELOLA PRODUK -->
+        <div id="sub-produk" class="hidden">
+          <div class="card">
+            <div class="card-title-row">
+              <div>
+                <h3 id="prodFormTitle" class="card-heading">Tambah Produk Baru</h3>
+                <p class="card-sub">Perubahan langsung tersimpan ke sheet Produk.</p>
+              </div>
+              <span id="prodEditModeBadge" class="count-chip edit hidden">Mode Edit</span>
             </div>
+
             <div class="form-grid-2">
               <div>
-                <label for="opnameFisik">Stok Fisik Aktual</label>
-                <input type="number" id="opnameFisik" min="0" oninput="updateOpnamePreview()">
+                <label for="prodId">ID Produk (Opsional)</label>
+                <input type="text" id="prodId" placeholder="Otomatis (misal: P019)">
               </div>
               <div>
-                <label for="opnameAlasan">Alasan Koreksi</label>
-                <input type="text" id="opnameAlasan" placeholder="Contoh: Rusak / Kedaluwarsa / Selisih hitung">
+                <label for="prodKategori">Kategori</label>
+                <input type="text" id="prodKategori" list="katDatalist" value="Non Subsidi" placeholder="Subsidi / Non Subsidi">
+                <datalist id="katDatalist">
+                  <option value="Subsidi"></option>
+                  <option value="Non Subsidi"></option>
+                </datalist>
               </div>
             </div>
-            <div id="opnamePreview" style="margin-top:8px;"></div>
-            <button type="button" id="btnSimpanOpname" class="primary" disabled onclick="simpanOpnameForm()">Simpan Penyesuaian Stok</button>
+
+            <label for="prodNama">Nama Produk</label>
+            <input type="text" id="prodNama" placeholder="Contoh: Minyak Goreng 1L">
+
+            <div class="form-grid-2">
+              <div>
+                <label for="prodHarga">Harga Jual (Rp)</label>
+                <input type="number" id="prodHarga" min="0" placeholder="Misal: 17000">
+              </div>
+              <div id="prodStokWrap">
+                <label for="prodStokAwal">Stok Awal</label>
+                <input type="number" id="prodStokAwal" min="0" value="0">
+              </div>
+            </div>
+            <div id="prodEditStokNote" class="form-hint hidden">Untuk mengubah jumlah stok saat edit, gunakan menu <strong>Input Penjualan</strong>, <strong>Stok Masuk</strong>, atau <strong>Stok Opname</strong>.</div>
+
+            <label for="prodFoto">URL Foto Produk (Opsional)</label>
+            <div class="foto-input-row">
+              <input type="url" id="prodFoto" placeholder="https://..." oninput="updateFotoPreview()">
+              <div id="prodFotoPreview" class="foto-preview-box"></div>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" id="btnBatalEditProd" class="secondary-btn hidden" onclick="resetFormProduk()">Batal Edit</button>
+              <button type="button" id="btnSimpanProd" class="primary" onclick="simpanFormProduk()">Tambah Produk</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title-row">
+              <h3 class="card-heading">Daftar Produk</h3>
+              <span id="kelolaProdCount" class="count-chip">0 produk</span>
+            </div>
+            <input type="text" id="kelolaProdCari" placeholder="Cari produk untuk diedit atau dihapus..." oninput="renderKelolaProdukList()" style="margin-bottom:8px;">
+            <div id="kelolaProdList" class="scroll-list muted-note" style="max-height:360px;">Memuat...</div>
           </div>
         </div>
 
-        <div class="card">
-          <div class="card-title-row">
-            <div>
-              <h3 class="card-heading">Riwayat Stok Opname</h3>
-              <p class="card-sub">Catatan penyesuaian fisik terbaru</p>
+        <!-- SUB-MENU 4: STOK OPNAME -->
+        <div id="sub-opname" class="hidden">
+          <div class="card">
+            <h3 class="card-heading">Stok Opname (Koreksi Fisik)</h3>
+            <p class="card-sub">Sesuaikan stok sistem dengan hasil hitung fisik barang rusak, hilang, atau selisih.</p>
+
+            <label for="opnameTanggal">Tanggal Opname</label>
+            <div class="date-nav-group">
+              <button type="button" class="tool-btn" onclick="geserTanggalInput('opnameTanggal', -1, false)">&lsaquo; Kemarin</button>
+              <input type="date" id="opnameTanggal">
+              <button type="button" class="tool-btn" aria-label="Tanggal berikutnya" onclick="geserTanggalInput('opnameTanggal', 1, false)">&rsaquo;</button>
+              <button type="button" class="tool-btn" onclick="keHariIniInput('opnameTanggal', false)">Hari Ini</button>
             </div>
-            <button type="button" class="tool-btn" onclick="muatRiwayatStokKelola()">Refresh</button>
+
+            <label for="opnameCari">Pilih Produk yang Dikoreksi</label>
+            <input type="text" id="opnameCari" placeholder="Ketik nama atau ID produk..." oninput="renderCariOpname()">
+            <div class="sr-meta">
+              <span id="opnameCountMeta">Memuat produk...</span>
+            </div>
+            <div id="opnameHasilCari" class="search-results"></div>
+
+            <div id="opnameSelectedBox" class="opname-box hidden">
+              <div class="opname-head">
+                <div id="opnameSelectedInfo"></div>
+                <button type="button" class="btn-text-danger" onclick="opnameSelectedId=''; syncOpnameSelectedBox();">Tutup</button>
+              </div>
+              <div class="form-grid-2">
+                <div>
+                  <label for="opnameFisik">Stok Fisik Aktual</label>
+                  <input type="number" id="opnameFisik" min="0" oninput="updateOpnamePreview()">
+                </div>
+                <div>
+                  <label for="opnameAlasan">Alasan Koreksi</label>
+                  <input type="text" id="opnameAlasan" placeholder="Contoh: Rusak / Kedaluwarsa / Selisih hitung">
+                </div>
+              </div>
+              <div id="opnamePreview" style="margin-top:8px;"></div>
+              <button type="button" id="btnSimpanOpname" class="primary" disabled onclick="simpanOpnameForm()">Simpan Penyesuaian Stok</button>
+            </div>
           </div>
-          <div id="opnameRiwayatList" class="scroll-list muted-note">Memuat...</div>
+
+          <div class="card">
+            <div class="card-title-row">
+              <div>
+                <h3 class="card-heading">Riwayat Stok Opname</h3>
+                <p class="card-sub">Catatan penyesuaian fisik terbaru</p>
+              </div>
+              <button type="button" class="tool-btn" onclick="muatRiwayatStokKelola()">Refresh</button>
+            </div>
+            <div id="opnameRiwayatList" class="scroll-list muted-note">Memuat...</div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- TAB LAPORAN & GRAFIK (PIN LAPORAN) -->
-    <section id="tab-laporan" class="tab-panel hidden" role="tabpanel" aria-labelledby="btn-laporan">
-      <div class="card laporan-toolbar">
-        <div class="date-nav-group">
-          <button type="button" class="tool-btn" aria-label="Tanggal sebelumnya" onclick="geserTanggalInput('tglLaporan', -1, true)">&lsaquo; Kemarin</button>
-          <input type="date" id="tglLaporan" aria-label="Pilih tanggal laporan" onchange="muatLaporan()">
-          <button type="button" class="tool-btn" aria-label="Tanggal berikutnya" onclick="geserTanggalInput('tglLaporan', 1, true)">&rsaquo;</button>
-          <button type="button" class="tool-btn" onclick="keHariIniInput('tglLaporan', true)">Hari Ini</button>
-          <button type="button" class="tool-btn" onclick="muatLaporan()">Refresh</button>
-        </div>
-        <div class="tool-actions">
-          <button type="button" class="tool-btn" onclick="salinRekapWA()">Salin Rekap</button>
-          <button type="button" class="tool-btn wa" onclick="kirimRekapWA()">Kirim WA</button>
+    <!-- ===================================================
+         AREA ADMIN: LAPORAN & GRAFIK (TERLINDUNGI PIN)
+         =================================================== -->
+    <section id="tab-laporan" class="page-panel hidden" aria-label="Panel Laporan dan Grafik">
+      <div class="page-header-band admin-band">
+        <div class="container admin-head-row">
+          <div>
+            <div class="admin-eyebrow"><span class="icon-slot" data-icon="shield-check"></span> Area Pengelola &bull; Terautentikasi PIN</div>
+            <h1 class="page-title">Laporan &amp; Grafik</h1>
+          </div>
+          <div class="admin-head-actions">
+            <button type="button" class="btn btn-outline btn-sm" onclick="pilihMenu('kasir')">
+              <span class="icon-slot" data-icon="sliders-horizontal"></span>
+              Kelola Toko
+            </button>
+            <button type="button" class="btn btn-danger-outline btn-sm" onclick="kunciSesiAdmin()">
+              <span class="icon-slot" data-icon="lock"></span>
+              Kunci Sesi
+            </button>
+          </div>
         </div>
       </div>
 
-      <div class="stats">
-        <div class="stat-box">
-          <div class="stat-val green" id="lap-omzet">Rp0</div>
-          <div class="stat-lbl" id="lbl-omzet">Omzet Hari Ini</div>
+      <div class="container section-block admin-container">
+        <div class="card laporan-toolbar">
+          <div class="date-nav-group">
+            <button type="button" class="tool-btn" aria-label="Tanggal sebelumnya" onclick="geserTanggalInput('tglLaporan', -1, true)">&lsaquo; Kemarin</button>
+            <input type="date" id="tglLaporan" aria-label="Pilih tanggal laporan" onchange="muatLaporan()">
+            <button type="button" class="tool-btn" aria-label="Tanggal berikutnya" onclick="geserTanggalInput('tglLaporan', 1, true)">&rsaquo;</button>
+            <button type="button" class="tool-btn" onclick="keHariIniInput('tglLaporan', true)">Hari Ini</button>
+            <button type="button" class="tool-btn" onclick="muatLaporan()">Refresh</button>
+          </div>
+          <div class="tool-actions">
+            <button type="button" class="tool-btn" onclick="salinRekapWA()">Salin Rekap</button>
+            <button type="button" class="tool-btn wa" onclick="kirimRekapWA()">Kirim WA</button>
+          </div>
         </div>
-        <div class="stat-box">
-          <div class="stat-val" id="lap-item">0</div>
-          <div class="stat-lbl" id="lbl-item">Item Terjual</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-val" id="lap-trx">0</div>
-          <div class="stat-lbl" id="lbl-jenis">Jenis Produk</div>
-        </div>
-      </div>
 
-      <div class="charts-grid">
-        <div class="card chart-card">
-          <div class="chart-header">
-            <div>
-              <h3 id="judulGrafikOmzet" class="card-heading">Tren Omzet 7 Hari Terakhir</h3>
-              <p class="card-sub">Nilai nominal tampil langsung di atas batang</p>
+        <div class="stats">
+          <div class="stat-box">
+            <div class="stat-val green" id="lap-omzet">Rp0</div>
+            <div class="stat-lbl" id="lbl-omzet">Omzet Hari Ini</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="lap-item">0</div>
+            <div class="stat-lbl" id="lbl-item">Item Terjual</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="lap-trx">0</div>
+            <div class="stat-lbl" id="lbl-jenis">Jenis Produk</div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="card chart-card">
+            <div class="chart-header">
+              <div>
+                <h3 id="judulGrafikOmzet" class="card-heading">Tren Omzet 7 Hari Terakhir</h3>
+                <p class="card-sub">Nilai nominal tampil langsung di atas batang</p>
+              </div>
+              <select id="rentangGrafik" aria-label="Rentang grafik omzet" onchange="muatLaporan()">
+                <option value="7d">7 Hari</option>
+                <option value="1m">1 Bulan</option>
+                <option value="3m">3 Bulan</option>
+                <option value="6m">6 Bulan</option>
+                <option value="1y">1 Tahun</option>
+              </select>
             </div>
-            <select id="rentangGrafik" aria-label="Rentang grafik omzet" onchange="muatLaporan()">
-              <option value="7d">7 Hari</option>
-              <option value="1m">1 Bulan</option>
-              <option value="3m">3 Bulan</option>
-              <option value="6m">6 Bulan</option>
-              <option value="1y">1 Tahun</option>
-            </select>
-          </div>
 
-          <div class="range-summary">
-            <div>
-              <div class="range-sum-lbl">Total Periode</div>
-              <div class="range-sum-val green" id="range-total">Rp0</div>
+            <div class="range-summary">
+              <div>
+                <div class="range-sum-lbl">Total Periode</div>
+                <div class="range-sum-val green" id="range-total">Rp0</div>
+              </div>
+              <div>
+                <div class="range-sum-lbl" id="lbl-range-avg">Rata-rata / hari</div>
+                <div class="range-sum-val" id="range-avg">Rp0</div>
+              </div>
             </div>
-            <div>
-              <div class="range-sum-lbl" id="lbl-range-avg">Rata-rata / hari</div>
-              <div class="range-sum-val" id="range-avg">Rp0</div>
+
+            <div class="chart-box-bar">
+              <canvas id="chartOmzet"></canvas>
+              <div id="chartOmzetEmpty" class="chart-empty hidden"></div>
             </div>
           </div>
 
-          <div class="chart-box-bar">
-            <canvas id="chartOmzet"></canvas>
-            <div id="chartOmzetEmpty" class="chart-empty hidden"></div>
-          </div>
-        </div>
-
-        <div class="card chart-card">
-          <div class="chart-header">
-            <div>
-              <h3 class="card-heading">Top 5 Produk Terlaris</h3>
-              <p id="subGrafikTop" class="card-sub">7 Hari Terakhir</p>
+          <div class="card chart-card">
+            <div class="chart-header">
+              <div>
+                <h3 class="card-heading">Top 5 Produk Terlaris</h3>
+                <p id="subGrafikTop" class="card-sub">7 Hari Terakhir</p>
+              </div>
             </div>
+
+            <div id="topChartBox" class="chart-box-donut hidden">
+              <canvas id="chartTop"></canvas>
+            </div>
+            <div id="chartTopEmpty" class="chart-empty">Belum ada data penjualan.</div>
+            <div id="topProdukList" class="top-list"></div>
           </div>
-
-          <div id="topChartBox" class="chart-box-donut hidden">
-            <canvas id="chartTop"></canvas>
-          </div>
-          <div id="chartTopEmpty" class="chart-empty">Belum ada data penjualan.</div>
-          <div id="topProdukList" class="top-list"></div>
         </div>
-      </div>
 
-      <div class="card">
-        <div class="card-title-row">
-          <h3 id="judulRincian" class="card-heading">Rincian Penjualan</h3>
-          <span class="card-sub">Tombol Hapus meminta PIN Pengelola &amp; mengembalikan stok</span>
-        </div>
-        <div id="lap-list" class="muted-note">Memuat...</div>
-      </div>
-
-      <div class="ops-grid">
         <div class="card">
           <div class="card-title-row">
-            <div>
-              <h3 class="card-heading">Stok Menipis &amp; Habis</h3>
-              <p class="card-sub">Daftar produk dengan sisa stok &le; 5</p>
-            </div>
-            <span id="stokAlertCount" class="count-chip">Memuat...</span>
+            <h3 id="judulRincian" class="card-heading">Rincian Penjualan</h3>
+            <span class="card-sub">Tombol Hapus meminta PIN Pengelola &amp; mengembalikan stok</span>
           </div>
-          <div id="stokAlertList" class="scroll-list muted-note">Memuat...</div>
+          <div id="lap-list" class="muted-note">Memuat...</div>
         </div>
 
-        <div class="card">
-          <div class="card-title-row">
-            <div>
-              <h3 class="card-heading">Riwayat Stok Barang Masuk</h3>
-              <p class="card-sub">20 catatan restock &amp; opname terbaru</p>
+        <div class="ops-grid">
+          <div class="card">
+            <div class="card-title-row">
+              <div>
+                <h3 class="card-heading">Stok Menipis &amp; Habis</h3>
+                <p class="card-sub">Daftar produk dengan sisa stok &le; 5</p>
+              </div>
+              <span id="stokAlertCount" class="count-chip">Memuat...</span>
             </div>
+            <div id="stokAlertList" class="scroll-list muted-note">Memuat...</div>
           </div>
-          <div id="riwayatStokList" class="scroll-list muted-note">Memuat...</div>
+
+          <div class="card">
+            <div class="card-title-row">
+              <div>
+                <h3 class="card-heading">Riwayat Stok Barang Masuk</h3>
+                <p class="card-sub">20 catatan restock &amp; opname terbaru</p>
+              </div>
+            </div>
+            <div id="riwayatStokList" class="scroll-list muted-note">Memuat...</div>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
-  <button type="button" class="wa-float" onclick="bukaWA()">
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.46 0 .1 5.36.1 11.96c0 2.1.55 4.16 1.6 5.97L0 24l6.24-1.64a11.93 11.93 0 0 0 5.82 1.48h.01c6.6 0 11.96-5.36 11.96-11.96 0-3.19-1.24-6.19-3.51-8.4zM12.06 21.8h-.01a9.87 9.87 0 0 1-5.04-1.38l-.36-.22-3.7.97.99-3.6-.23-.37a9.86 9.86 0 0 1-1.51-5.24c0-5.45 4.43-9.88 9.88-9.88 2.64 0 5.12 1.03 6.98 2.9a9.82 9.82 0 0 1 2.89 6.98c0 5.45-4.44 9.84-9.89 9.84zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.6.13-.13.3-.35.44-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z"/>
-    </svg>
-    Hubungi WhatsApp
+  <!-- FOOTER RESMI -->
+  <footer class="site-footer" id="siteFooter">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="footer-logo-row">
+          <div class="footer-logo-box" id="footerLogoBox">
+            <img src="foto/logo_kdkmp.png" alt="Logo KDKMP Taman Endah" width="42" height="42" onerror="this.style.display='none'">
+          </div>
+          <div>
+            <div class="footer-brand-name">Koperasi Desa Merah Putih Taman Endah</div>
+            <div class="footer-legal">AHU-0061834.AH.01.29.TAHUN 2025</div>
+          </div>
+        </div>
+        <p class="footer-desc">
+          Portal informasi resmi KDKMP Taman Endah untuk memperkenalkan kelembagaan, katalog produk gerai, unit usaha, susunan pengelola, dan kegiatan koperasi kepada masyarakat.
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Navigasi</h4>
+        <ul>
+          <li><a href="#beranda" onclick="navigateTo('beranda'); return false;">Beranda</a></li>
+          <li><a href="#profil" onclick="navigateTo('profil'); return false;">Profil Koperasi</a></li>
+          <li><a href="#produk" onclick="navigateTo('produk'); return false;">Katalog Produk</a></li>
+          <li><a href="#unit-usaha" onclick="navigateTo('unit-usaha'); return false;">Unit Usaha</a></li>
+          <li><a href="#pengelola" onclick="navigateTo('pengelola'); return false;">Struktur Pengelola</a></li>
+          <li><a href="#informasi" onclick="navigateTo('informasi'); return false;">Informasi &amp; Kegiatan</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Area Pengelola</h4>
+        <ul>
+          <li><button type="button" class="footer-link-btn" onclick="pilihMenu('kasir')">Kelola Toko (PIN)</button></li>
+          <li><button type="button" class="footer-link-btn" onclick="pilihMenu('laporan')">Laporan &amp; Grafik (PIN)</button></li>
+        </ul>
+        <p class="footer-mini-note">Akses administrasi dilindungi verifikasi PIN server untuk menjaga integritas data stok dan laporan.</p>
+      </div>
+
+      <div class="footer-col footer-contact">
+        <h4>Kontak &amp; Alamat</h4>
+        <address>
+          <p class="footer-contact-line">
+            <span class="icon-slot" data-icon="map-pin"></span>
+            <span>Jl. Pardi Sumarto, Desa Taman Endah, Kecamatan Purbolinggo, Kabupaten Lampung Timur, Lampung 34192</span>
+          </p>
+          <p class="footer-contact-line">
+            <span class="icon-slot" data-icon="mail"></span>
+            <a href="mailto:kopdesmerahputihtamanendah@gmail.com">kopdesmerahputihtamanendah@gmail.com</a>
+          </p>
+          <p class="footer-contact-line">
+            <span class="icon-slot" data-icon="message-circle"></span>
+            <button type="button" class="footer-link-btn" onclick="bukaWA()">+62 895-7041-44149 (WhatsApp)</button>
+          </p>
+          <p class="footer-contact-line">
+            <span class="icon-slot" data-icon="clock"></span>
+            <span>Setiap Hari, 08.00 – 16.00 WIB</span>
+          </p>
+        </address>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container footer-bottom-inner">
+        <span>&copy; <span id="footerYear">2027</span> Koperasi Desa Merah Putih Taman Endah. Seluruh hak cipta dilindungi.</span>
+        <span>Desa Taman Endah &bull; Lampung Timur</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- TOMBOL WHATSAPP DESKTOP / TABLET -->
+  <button type="button" class="wa-float tablet-up" onclick="bukaWA()" aria-label="Hubungi admin melalui WhatsApp">
+    <span class="icon-slot" data-icon="message-circle"></span>
+    <span>Hubungi WhatsApp</span>
   </button>
+
+  <!-- BOTTOM NAVIGATION KHUSUS SMARTPHONE (< 768px) -->
+  <nav class="bottom-nav mobile-only" aria-label="Navigasi bawah mobile">
+    <button type="button" class="bnav-item active" data-bnav="beranda" onclick="navigateTo('beranda')">
+      <span class="icon-slot" data-icon="home"></span>
+      <span>Beranda</span>
+    </button>
+    <button type="button" class="bnav-item" data-bnav="profil" onclick="navigateTo('profil')">
+      <span class="icon-slot" data-icon="building-2"></span>
+      <span>Profil</span>
+    </button>
+    <button type="button" class="bnav-item" data-bnav="produk" onclick="navigateTo('produk')">
+      <span class="icon-slot" data-icon="package"></span>
+      <span>Produk</span>
+    </button>
+    <button type="button" class="bnav-item" data-bnav="pengelola" onclick="navigateTo('pengelola')">
+      <span class="icon-slot" data-icon="users"></span>
+      <span>Pengelola</span>
+    </button>
+    <button type="button" class="bnav-item" data-bnav="lainnya" id="bnavLainnya" aria-expanded="false" aria-controls="moreSheet" onclick="openMoreSheet()">
+      <span class="icon-slot" data-icon="layout-grid"></span>
+      <span>Lainnya</span>
+    </button>
+  </nav>
+
+  <!-- BOTTOM SHEET MENU "LAINNYA" (MOBILE) -->
+  <div id="moreSheetBackdrop" class="sheet-backdrop hidden" onclick="closeMoreSheet()"></div>
+  <div id="moreSheet" class="bottom-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="moreSheetTitle">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h2 id="moreSheetTitle">Menu Lainnya</h2>
+      <button type="button" class="icon-close-btn" aria-label="Tutup menu" onclick="closeMoreSheet()">&times;</button>
+    </div>
+    <div class="sheet-list">
+      <button type="button" class="sheet-item" onclick="closeMoreSheet(); navigateTo('unit-usaha')">
+        <span class="sheet-icon"><span class="icon-slot" data-icon="layers"></span></span>
+        <span class="sheet-item-text">
+          <strong>Unit Usaha</strong>
+          <small>6 bidang usaha koperasi</small>
+        </span>
+        <span class="icon-slot muted-chev" data-icon="chevron-right"></span>
+      </button>
+      <button type="button" class="sheet-item" onclick="closeMoreSheet(); navigateTo('informasi')">
+        <span class="sheet-icon"><span class="icon-slot" data-icon="newspaper"></span></span>
+        <span class="sheet-item-text">
+          <strong>Informasi</strong>
+          <small>Pengumuman, berita &amp; agenda</small>
+        </span>
+        <span class="icon-slot muted-chev" data-icon="chevron-right"></span>
+      </button>
+      <button type="button" class="sheet-item" onclick="closeMoreSheet(); scrollToKontak()">
+        <span class="sheet-icon"><span class="icon-slot" data-icon="phone"></span></span>
+        <span class="sheet-item-text">
+          <strong>Kontak &amp; Alamat</strong>
+          <small>Jl. Pardi Sumarto &bull; WhatsApp</small>
+        </span>
+        <span class="icon-slot muted-chev" data-icon="chevron-right"></span>
+      </button>
+    </div>
+
+    <div class="sheet-contact-box">
+      <button type="button" class="btn btn-wa btn-block" onclick="closeMoreSheet(); bukaWA()">
+        <span class="icon-slot" data-icon="message-circle"></span>
+        Hubungi WhatsApp Admin
+      </button>
+    </div>
+
+    <div class="sheet-divider-label">Area Pengelola (PIN)</div>
+    <div class="sheet-admin-grid">
+      <button type="button" class="sheet-admin-btn" onclick="closeMoreSheet(); pilihMenu('kasir')">
+        <span class="icon-slot" data-icon="sliders-horizontal"></span>
+        Kelola Toko
+      </button>
+      <button type="button" class="sheet-admin-btn" onclick="closeMoreSheet(); pilihMenu('laporan')">
+        <span class="icon-slot" data-icon="bar-chart-3"></span>
+        Laporan
+      </button>
+    </div>
+    <div id="sheetLockWrap" class="hidden" style="margin-top:8px;">
+      <button type="button" class="btn btn-danger-outline btn-block btn-sm" onclick="closeMoreSheet(); kunciSesiAdmin()">
+        <span class="icon-slot" data-icon="lock"></span>
+        Kunci Sesi Admin
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL DETAIL PRODUK -->
+  <div id="productModalBackdrop" class="modal-backdrop hidden" onclick="closeProductModal()"></div>
+  <div id="productModal" class="modal-dialog hidden" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+    <button type="button" class="modal-close-abs" aria-label="Tutup detail produk" onclick="closeProductModal()">&times;</button>
+    <div class="pm-layout">
+      <div class="pm-img-wrap" id="pmImgWrap"></div>
+      <div class="pm-body">
+        <div class="pm-badges" id="pmBadges"></div>
+        <h2 class="pm-title" id="pmTitle">Nama Produk</h2>
+        <div class="pm-price" id="pmPrice">Rp0</div>
+        <div class="pm-stock" id="pmStock"></div>
+        <dl class="pm-meta-list">
+          <div>
+            <dt>Kode Produk</dt>
+            <dd id="pmId" class="mono-text">-</dd>
+          </div>
+          <div>
+            <dt>Kategori</dt>
+            <dd id="pmKategori">-</dd>
+          </div>
+          <div>
+            <dt>Layanan</dt>
+            <dd>Tersedia di Gerai Sembako KDKMP</dd>
+          </div>
+        </dl>
+        <p class="pm-note">Harga dan ketersediaan stok dapat berubah sesuai pembaruan gerai. Katalog ini bersifat informasi publik tanpa transaksi online.</p>
+        <div class="pm-actions">
+          <button type="button" class="btn btn-wa" id="pmWaBtn">
+            <span class="icon-slot" data-icon="message-circle"></span>
+            Tanya via WhatsApp
+          </button>
+          <button type="button" class="btn btn-outline" onclick="closeProductModal()">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL AUTENTIKASI PIN ADMIN -->
+  <div id="pinModalBackdrop" class="modal-backdrop hidden" onclick="closePinModal()"></div>
+  <div id="pinModal" class="modal-dialog modal-sm hidden" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
+    <div class="modal-head-clean">
+      <div class="modal-icon-badge"><span class="icon-slot" data-icon="lock"></span></div>
+      <div>
+        <h2 id="pinModalTitle">Verifikasi Akses Pengelola</h2>
+        <p id="pinModalDesc">Masukkan PIN untuk membuka halaman administrasi.</p>
+      </div>
+      <button type="button" class="icon-close-btn" aria-label="Batal" onclick="closePinModal()">&times;</button>
+    </div>
+    <form id="pinForm" onsubmit="submitPinModal(event)" autocomplete="off">
+      <label for="pinInput">PIN Akses</label>
+      <div class="pin-input-wrap">
+        <input type="password" id="pinInput" inputmode="numeric" autocomplete="off" placeholder="Masukkan PIN..." required>
+        <button type="button" id="togglePinBtn" class="pin-toggle-btn" aria-label="Tampilkan atau sembunyikan PIN" onclick="togglePinVisibility()">
+          <span class="icon-slot" data-icon="eye"></span>
+        </button>
+      </div>
+      <div id="pinErrorMsg" class="pin-error hidden" role="alert"></div>
+      <p class="pin-security-note">PIN diverifikasi langsung ke server dan hanya disimpan sementara di memori selama sesi aktif (otomatis terkunci setelah 30 menit tidak aktif).</p>
+      <div class="modal-actions-row">
+        <button type="button" class="btn btn-outline" onclick="closePinModal()">Batal</button>
+        <button type="submit" id="pinSubmitBtn" class="btn btn-primary">Verifikasi &amp; Masuk</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- MODAL KONFIRMASI -->
+  <div id="confirmModalBackdrop" class="modal-backdrop hidden" onclick="resolveConfirmModal(false)"></div>
+  <div id="confirmModal" class="modal-dialog modal-sm hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-head-clean">
+      <div class="modal-icon-badge danger"><span class="icon-slot" data-icon="alert-triangle"></span></div>
+      <div>
+        <h2 id="confirmTitle">Konfirmasi Tindakan</h2>
+        <p id="confirmDesc"></p>
+      </div>
+    </div>
+    <div class="modal-actions-row">
+      <button type="button" class="btn btn-outline" onclick="resolveConfirmModal(false)">Batal</button>
+      <button type="button" id="confirmOkBtn" class="btn btn-danger" onclick="resolveConfirmModal(true)">Ya, Lanjutkan</button>
+    </div>
+  </div>
 </body>
 </html>
