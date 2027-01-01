@@ -1000,6 +1000,7 @@ function renderPengelola() {
       </article>
     `).join('');
   }
+}
 
 function renderInformasiTabs() {
   const tabsEl = document.getElementById('infoFilterTabs');
