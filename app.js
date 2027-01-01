@@ -110,7 +110,7 @@ const PENGAWAS_DATA = [
 
 
 const MANAJER_DATA = [
-  { nama: 'Jaya Saputra, S.T.', jabatan: 'Manajer Operasional', inisial: 'JS', lead: true, foto: '' },
+  { nama: 'Jaya Saputra, S.T.', jabatan: 'Manajer Operasional', inisial: 'JS', lead: true, foto: 'foto/jaya.png' },
   { nama: 'Coming Soon', jabatan: 'Asisten Manajer 1', inisial: 'AM', comingSoon: true, foto: '' },
   { nama: 'Coming Soon', jabatan: 'Asisten Manajer 2', inisial: 'AM', comingSoon: true, foto: '' },
   { nama: 'Coming Soon', jabatan: 'Kasir 1', inisial: 'KS', comingSoon: true, foto: '' },
