@@ -1,0 +1,53 @@
+<div class="page-header-band">
+  <div class="container page-header-flex">
+    <div>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="#beranda" onclick="navigateTo('beranda'); return false;">Beranda</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Produk</span>
+      </nav>
+      <h1 class="page-title">Katalog Produk</h1>
+      <p class="page-subtitle">Informasi harga terbaru dan ketersediaan stok di Gerai Sembako KDKMP Taman Endah. Portal ini bersifat katalog informasi — pembelian dilakukan langsung di gerai.</p>
+    </div>
+  </div>
+</div>
+
+<div class="container section-block">
+  <!-- FILTER CHIPS CEPAT -->
+  <div id="catalogChips" class="chip-row" role="group" aria-label="Filter cepat produk"></div>
+
+  <!-- BAR PENCARIAN & SORTING -->
+  <div class="search-bar">
+    <div class="search-field">
+      <span class="search-icon icon-slot" data-icon="search"></span>
+      <input type="text" id="cariProduk" placeholder="Cari nama produk..." aria-label="Cari nama produk" oninput="onFilterChange()">
+      <button type="button" id="clearSearchBtn" class="search-clear hidden" aria-label="Hapus kata kunci" onclick="clearSearch()">&times;</button>
+    </div>
+
+    <select id="filterKat" aria-label="Filter kategori" onchange="onFilterChange()">
+      <option value="">Semua Kategori</option>
+    </select>
+
+    <select id="sortProduk" aria-label="Urutkan produk" onchange="onFilterChange()">
+      <option value="">Urutan Default</option>
+      <option value="murah">Harga Termurah</option>
+      <option value="mahal">Harga Termahal</option>
+      <option value="az">Nama (A – Z)</option>
+      <option value="za">Nama (Z – A)</option>
+      <option value="stok">Stok Terbanyak</option>
+    </select>
+
+    <button type="button" id="btnResetFilter" class="btn-reset" disabled onclick="resetFilter()">
+      <span class="icon-slot" data-icon="rotate-ccw"></span>
+      Reset
+    </button>
+  </div>
+
+  <div class="catalog-meta">
+    <span id="katalogInfo">Memuat daftar produk...</span>
+    <span id="katalogSync" class="sync-status" aria-live="polite"></span>
+  </div>
+
+  <div id="katalog-grid" class="product-grid" aria-busy="true"></div>
+  <nav id="pagination" class="pagination hidden" aria-label="Navigasi halaman katalog"></nav>
+</div>
