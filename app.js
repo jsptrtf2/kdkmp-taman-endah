@@ -1,4 +1,4 @@
-const API_URL = 'https://script.google.com/macros/s/AKfycbxTeUYv87gQH9PyDxJyEjZD829avSGEkUdkMoaS62xN_PPExWYHf0edm_hfFGBT3w39xQ/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbznMjFOHu1zwXwf6zBC_j8FRMrZhqIhvmHv4jVEo0dx3lsHZd9I4TcD4Geh1YtINhZXEw/exec';
 const WA_ADMIN = '62895704144149';
 const LOGO_URL = 'https://jsptrtf2.github.io/kdkmp-taman-endah/foto/logo_kdkmp.png';
 const EMAIL_RESMI = 'kopdesmerahputihtamanendah@gmail.com';
