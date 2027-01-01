@@ -1,0 +1,237 @@
+<div class="page-header-band admin-band">
+  <div class="container admin-head-row">
+    <div>
+      <div class="admin-eyebrow"><span class="icon-slot" data-icon="shield-check"></span> Area Pengelola &bull; Terautentikasi PIN</div>
+      <h1 class="page-title">Kelola Toko</h1>
+    </div>
+    <div class="admin-head-actions">
+      <button type="button" class="btn btn-outline btn-sm" onclick="pilihMenu('laporan')">
+        <span class="icon-slot" data-icon="bar-chart-3"></span>
+        Laporan
+      </button>
+      <button type="button" class="btn btn-danger-outline btn-sm" onclick="kunciSesiAdmin()">
+        <span class="icon-slot" data-icon="lock"></span>
+        Kunci Sesi
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="container section-block admin-container">
+  <div class="sub-tabs" role="tablist" aria-label="Sub-menu kelola">
+    <button type="button" role="tab" aria-selected="true" class="sub-btn active" id="subbtn-penjualan" onclick="pilihSubKelola('penjualan')">Input Penjualan</button>
+    <button type="button" role="tab" aria-selected="false" class="sub-btn" id="subbtn-restock" onclick="pilihSubKelola('restock')">Stok Masuk</button>
+    <button type="button" role="tab" aria-selected="false" class="sub-btn" id="subbtn-produk" onclick="pilihSubKelola('produk')">Kelola Produk</button>
+    <button type="button" role="tab" aria-selected="false" class="sub-btn" id="subbtn-opname" onclick="pilihSubKelola('opname')">Stok Opname</button>
+  </div>
+
+  <!-- SUB-MENU 1: INPUT PENJUALAN -->
+  <div id="sub-penjualan" class="card">
+    <h3 class="card-heading">Input Data Penjualan</h3>
+    <p class="card-sub">Pilih produk, ketik jumlah langsung atau pakai tombol &minus; / +.</p>
+
+    <label for="kasirTanggal">Tanggal Penjualan</label>
+    <div class="date-nav-group">
+      <button type="button" class="tool-btn" onclick="geserTanggalInput('kasirTanggal', -1, false)">&lsaquo; Kemarin</button>
+      <input type="date" id="kasirTanggal">
+      <button type="button" class="tool-btn" aria-label="Tanggal berikutnya" onclick="geserTanggalInput('kasirTanggal', 1, false)">&rsaquo;</button>
+      <button type="button" class="tool-btn" onclick="keHariIniInput('kasirTanggal', false)">Hari Ini</button>
+    </div>
+
+    <label for="kasirCari">Cari &amp; Tambah Produk</label>
+    <div class="kelola-search-row with-filter">
+      <input type="text" id="kasirCari" placeholder="Ketik nama, ID, atau kategori produk..." oninput="renderCariKasir()">
+      <select id="kasirKatFilter" aria-label="Filter kategori penjualan" onchange="renderCariKasir()">
+        <option value="">Semua Kategori</option>
+      </select>
+    </div>
+    <div class="sr-meta">
+      <span id="kasirCountMeta">Memuat produk...</span>
+    </div>
+    <div id="kasirHasilCari" class="search-results"></div>
+
+    <div class="cart-box">
+      <div class="cart-header">
+        <span class="cart-title">Daftar Produk Terjual</span>
+        <button type="button" id="btnKosongkanCart" class="btn-text-danger" disabled onclick="kosongkanCart()">Kosongkan</button>
+      </div>
+      <div id="cartList" class="cart-list-empty">Belum ada produk dipilih.</div>
+      <div class="cart-total">
+        <span>Total Omzet</span>
+        <span id="cartTotal" class="text-green">Rp0</span>
+      </div>
+    </div>
+
+    <label for="kasirCatatan">Catatan (Opsional)</label>
+    <input type="text" id="kasirCatatan" placeholder="Contoh: Rekap sore">
+
+    <button type="button" id="btnSimpanJual" class="primary" disabled onclick="simpanJual()">Simpan Penjualan</button>
+  </div>
+
+  <!-- SUB-MENU 2: STOK BARANG MASUK -->
+  <div id="sub-restock" class="hidden">
+    <div class="card">
+      <h3 class="card-heading">Input Stok Barang Masuk</h3>
+      <p class="card-sub">Bisa mencatat beberapa produk kiriman sekaligus dalam satu kali simpan.</p>
+
+      <label for="restockTanggal">Tanggal Masuk</label>
+      <div class="date-nav-group">
+        <button type="button" class="tool-btn" onclick="geserTanggalInput('restockTanggal', -1, false)">&lsaquo; Kemarin</button>
+        <input type="date" id="restockTanggal">
+        <button type="button" class="tool-btn" aria-label="Tanggal berikutnya" onclick="geserTanggalInput('restockTanggal', 1, false)">&rsaquo;</button>
+        <button type="button" class="tool-btn" onclick="keHariIniInput('restockTanggal', false)">Hari Ini</button>
+      </div>
+
+      <label for="restockCari">Cari &amp; Pilih Produk</label>
+      <input type="text" id="restockCari" placeholder="Ketik nama atau ID produk..." oninput="renderCariRestock()">
+      <div class="sr-meta">
+        <span id="restockCountMeta">Memuat produk...</span>
+      </div>
+      <div id="restockHasilCari" class="search-results"></div>
+
+      <div class="cart-box neutral">
+        <div class="cart-header">
+          <span class="cart-title">Daftar Barang Masuk</span>
+          <button type="button" id="btnKosongkanRestock" class="btn-text-danger" disabled onclick="kosongkanRestockCart()">Kosongkan</button>
+        </div>
+        <div id="restockCartList" class="cart-list-empty">Belum ada produk dipilih.</div>
+        <div class="cart-total">
+          <span>Total Unit Masuk</span>
+          <span id="restockCartSummary">0 unit</span>
+        </div>
+      </div>
+
+      <label for="restockKet">Keterangan / Supplier (Opsional)</label>
+      <input type="text" id="restockKet" placeholder="Contoh: Bulog / Kiriman minggu 2">
+
+      <button type="button" id="btnSimpanRestock" class="primary" disabled onclick="simpanRestockMulti()">Simpan Stok Masuk</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title-row">
+        <div>
+          <h3 class="card-heading">Riwayat Stok Masuk &amp; Penyesuaian Terbaru</h3>
+          <p class="card-sub">10 catatan terakhir di sheet Stok_Masuk</p>
+        </div>
+        <button type="button" class="tool-btn" onclick="muatRiwayatStokKelola()">Refresh</button>
+      </div>
+      <div id="kelolaRiwayatStokList" class="scroll-list muted-note">Memuat...</div>
+    </div>
+  </div>
+
+  <!-- SUB-MENU 3: KELOLA PRODUK -->
+  <div id="sub-produk" class="hidden">
+    <div class="card">
+      <div class="card-title-row">
+        <div>
+          <h3 id="prodFormTitle" class="card-heading">Tambah Produk Baru</h3>
+          <p class="card-sub">Perubahan langsung tersimpan ke sheet Produk.</p>
+        </div>
+        <span id="prodEditModeBadge" class="count-chip edit hidden">Mode Edit</span>
+      </div>
+
+      <div class="form-grid-2">
+        <div>
+          <label for="prodId">ID Produk (Opsional)</label>
+          <input type="text" id="prodId" placeholder="Otomatis (misal: P019)">
+        </div>
+        <div>
+          <label for="prodKategori">Kategori</label>
+          <input type="text" id="prodKategori" list="katDatalist" value="Non Subsidi" placeholder="Subsidi / Non Subsidi">
+          <datalist id="katDatalist">
+            <option value="Subsidi"></option>
+            <option value="Non Subsidi"></option>
+          </datalist>
+        </div>
+      </div>
+
+      <label for="prodNama">Nama Produk</label>
+      <input type="text" id="prodNama" placeholder="Contoh: Minyak Goreng 1L">
+
+      <div class="form-grid-2">
+        <div>
+          <label for="prodHarga">Harga Jual (Rp)</label>
+          <input type="number" id="prodHarga" min="0" placeholder="Misal: 17000">
+        </div>
+        <div id="prodStokWrap">
+          <label for="prodStokAwal">Stok Awal</label>
+          <input type="number" id="prodStokAwal" min="0" value="0">
+        </div>
+      </div>
+      <div id="prodEditStokNote" class="form-hint hidden">Untuk mengubah jumlah stok saat edit, gunakan menu <strong>Input Penjualan</strong>, <strong>Stok Masuk</strong>, atau <strong>Stok Opname</strong>.</div>
+
+      <label for="prodFoto">URL Foto Produk (Opsional)</label>
+      <div class="foto-input-row">
+        <input type="url" id="prodFoto" placeholder="https://..." oninput="updateFotoPreview()">
+        <div id="prodFotoPreview" class="foto-preview-box"></div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" id="btnBatalEditProd" class="secondary-btn hidden" onclick="resetFormProduk()">Batal Edit</button>
+        <button type="button" id="btnSimpanProd" class="primary" onclick="simpanFormProduk()">Tambah Produk</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title-row">
+        <h3 class="card-heading">Daftar Produk</h3>
+        <span id="kelolaProdCount" class="count-chip">0 produk</span>
+      </div>
+      <input type="text" id="kelolaProdCari" placeholder="Cari produk untuk diedit atau dihapus..." oninput="renderKelolaProdukList()" style="margin-bottom:8px;">
+      <div id="kelolaProdList" class="scroll-list muted-note" style="max-height:360px;">Memuat...</div>
+    </div>
+  </div>
+
+  <!-- SUB-MENU 4: STOK OPNAME -->
+  <div id="sub-opname" class="hidden">
+    <div class="card">
+      <h3 class="card-heading">Stok Opname (Koreksi Fisik)</h3>
+      <p class="card-sub">Sesuaikan stok sistem dengan hasil hitung fisik barang rusak, hilang, atau selisih.</p>
+
+      <label for="opnameTanggal">Tanggal Opname</label>
+      <div class="date-nav-group">
+        <button type="button" class="tool-btn" onclick="geserTanggalInput('opnameTanggal', -1, false)">&lsaquo; Kemarin</button>
+        <input type="date" id="opnameTanggal">
+        <button type="button" class="tool-btn" aria-label="Tanggal berikutnya" onclick="geserTanggalInput('opnameTanggal', 1, false)">&rsaquo;</button>
+        <button type="button" class="tool-btn" onclick="keHariIniInput('opnameTanggal', false)">Hari Ini</button>
+      </div>
+
+      <label for="opnameCari">Pilih Produk yang Dikoreksi</label>
+      <input type="text" id="opnameCari" placeholder="Ketik nama atau ID produk..." oninput="renderCariOpname()">
+      <div class="sr-meta">
+        <span id="opnameCountMeta">Memuat produk...</span>
+      </div>
+      <div id="opnameHasilCari" class="search-results"></div>
+
+      <div id="opnameSelectedBox" class="opname-box hidden">
+        <div class="opname-head">
+          <div id="opnameSelectedInfo"></div>
+          <button type="button" class="btn-text-danger" onclick="opnameSelectedId=''; syncOpnameSelectedBox();">Tutup</button>
+        </div>
+        <div class="form-grid-2">
+          <div>
+            <label for="opnameFisik">Stok Fisik Aktual</label>
+            <input type="number" id="opnameFisik" min="0" oninput="updateOpnamePreview()">
+          </div>
+          <div>
+            <label for="opnameAlasan">Alasan Koreksi</label>
+            <input type="text" id="opnameAlasan" placeholder="Contoh: Rusak / Kedaluwarsa / Selisih hitung">
+          </div>
+        </div>
+        <div id="opnamePreview" style="margin-top:8px;"></div>
+        <button type="button" id="btnSimpanOpname" class="primary" disabled onclick="simpanOpnameForm()">Simpan Penyesuaian Stok</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title-row">
+        <div>
+          <h3 class="card-heading">Riwayat Stok Opname</h3>
+          <p class="card-sub">Catatan penyesuaian fisik terbaru</p>
+        </div>
+        <button type="button" class="tool-btn" onclick="muatRiwayatStokKelola()">Refresh</button>
+      </div>
+      <div id="opnameRiwayatList" class="scroll-list muted-note">Memuat...</div>
+    </div>
+  </div>
+</div>
