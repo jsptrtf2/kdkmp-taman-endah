@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#991b1b">
   <title>Gerai KDKMP Desa Taman Endah</title>
   <link rel="icon" type="image/png" href="https://jsptrtf2.github.io/kdkmp-taman-endah/foto/logo_kdkmp.png">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
   <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
-  <script src="app.js" defer></script>
+  <script src="app.js?v=2" defer></script>
 </head>
 <body>
   <header class="header">
@@ -73,6 +73,7 @@
 
       <div class="catalog-meta">
         <span id="katalogInfo">Memuat daftar produk...</span>
+        <span id="katalogSync" class="sync-status" aria-live="polite"></span>
       </div>
 
       <div id="katalog-grid" class="grid" aria-busy="true"></div>
