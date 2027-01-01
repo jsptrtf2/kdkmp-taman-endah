@@ -2210,3 +2210,20 @@ button.secondary-btn { height: 44px; padding: 0 18px; border: 1px solid var(--bo
 .cat-card.is-umkm:hover {
   border-color: #f59e0b;
 }
+
+/* Foto profil pengurus, pengawas & manajer */
+.team-avatar.has-photo {
+  padding: 0;
+  overflow: hidden;
+  border: 1.5px solid #e2e8f0;
+  background: #f1f5f9;
+}
+
+.team-avatar.has-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  border-radius: inherit;
+}
