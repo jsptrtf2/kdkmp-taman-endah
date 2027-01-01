@@ -671,7 +671,9 @@ async function submitPinModal(e) {
   try {
     const res = await apiPost('cekPin', { pin, jenis: pendingPinTarget });
     if (!res || !res.ok || !res.valid) {
-      errEl.textContent = (res && res.msg) || 'Akses ditolak: PIN tidak valid.';
+      errEl.textContent =
+        (res && res.msg) ||
+        `Gagal [jenis=${pendingPinTarget}] Respons: ${JSON.stringify(res)}`;
       errEl.classList.remove('hidden');
       return;
     }
