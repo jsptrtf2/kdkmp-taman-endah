@@ -2183,3 +2183,30 @@ button.secondary-btn { height: 44px; padding: 0 18px; border: 1px solid var(--bo
     display: none;
   }
 }
+
+
+/* Penyesuaian grid 3 kartu kategori (Subsidi, Non Subsidi, UMKM) */
+.category-grid {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+/* Warna khas kategori UMKM */
+.prod-badge.umkm {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+
+.cat-card.is-umkm {
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+
+.cat-card.is-umkm .cat-card-icon {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.cat-card.is-umkm:hover {
+  border-color: #f59e0b;
+}
