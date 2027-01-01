@@ -121,6 +121,30 @@ const INFO_CATEGORIES = [
   'Agenda Koperasi'
 ];
 
+// ---- PEMETAAN FILE HALAMAN DI FOLDER pages/ ----
+const PAGE_MAP = {
+  beranda: 'page-beranda',
+  profil: 'page-profil',
+  produk: 'page-produk',
+  'unit-usaha': 'page-unit-usaha',
+  pengelola: 'page-pengelola',
+  informasi: 'page-informasi',
+  kelola: 'tab-kelola',
+  kasir: 'tab-kelola',
+  laporan: 'tab-laporan'
+};
+
+const PAGE_FILES = {
+  beranda: 'pages/beranda.html',
+  profil: 'pages/profil.html',
+  produk: 'pages/produk.html',
+  'unit-usaha': 'pages/unit-usaha.html',
+  pengelola: 'pages/pengelola.html',
+  informasi: 'pages/informasi.html',
+  kelola: 'pages/kelola.html',
+  laporan: 'pages/laporan.html'
+};
+
 // ---- IKON LUCIDE INLINE ----
 const LUCIDE_PATHS = {
   home: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
@@ -182,11 +206,16 @@ const PLACEHOLDER_SVG = lucideIcon('image', 24);
 const EMPTY_SVG = `<div class="state-icon">${lucideIcon('search', 36)}</div>`;
 
 // ---- STATE APLIKASI ----
+const loadedPages = new Set();
+const pageLoadPromises = {};
 let allProduk = [];
 let hasLoadedProduk = false;
+let lastProdukError = '';
+let lastSyncState = null;
 let lastProdukSignature = '';
 let lastProdukSavedAt = 0;
 let produkFetchSeq = 0;
+let pendingCategoryFilter = '';
 let riwayatKelola = [];
 let cart = [];
 let restockCart = [];
@@ -269,12 +298,15 @@ function shiftDateStr(iso, days) {
 
 function geserTanggalInput(inputId, deltaHari, triggerLaporan) {
   const el = document.getElementById(inputId);
+  if (!el) return;
   el.value = shiftDateStr(el.value, deltaHari);
   if (triggerLaporan) muatLaporan();
 }
 
 function keHariIniInput(inputId, triggerLaporan) {
-  document.getElementById(inputId).value = getLocalTodayStr();
+  const el = document.getElementById(inputId);
+  if (!el) return;
+  el.value = getLocalTodayStr();
   if (triggerLaporan) muatLaporan();
 }
 
@@ -470,6 +502,7 @@ function formatSyncTime(ts) {
 }
 
 function setSyncStatus(state, timeLabel) {
+  lastSyncState = { state, timeLabel };
   const el = document.getElementById('katalogSync');
   if (!el) return;
   if (state === 'syncing') {
@@ -483,20 +516,106 @@ function setSyncStatus(state, timeLabel) {
   }
 }
 
-// ---- ROUTING & NAVIGASI ----
-const PAGE_MAP = {
-  beranda: 'page-beranda',
-  profil: 'page-profil',
-  produk: 'page-produk',
-  'unit-usaha': 'page-unit-usaha',
-  pengelola: 'page-pengelola',
-  informasi: 'page-informasi',
-  kelola: 'tab-kelola',
-  kasir: 'tab-kelola',
-  laporan: 'tab-laporan'
-};
+// ---- PEMUAT HALAMAN DARI FOLDER pages/ ----
+function normalizePageKey(page) {
+  if (page === 'kasir') return 'kelola';
+  return PAGE_FILES[page] ? page : 'beranda';
+}
 
-function navigateTo(page, opts) {
+function hydratePageContent(pageKey) {
+  hydrateIcons();
+  const todayStr = getLocalTodayStr();
+
+  if (pageKey === 'beranda') {
+    updateStatusToko();
+    renderBerandaDynamic();
+    renderUnitUsaha();
+  } else if (pageKey === 'produk') {
+    if (hasLoadedProduk) {
+      applyProdukOptions();
+      updateFilterControls();
+      renderKatalog(false);
+    } else if (lastProdukError) {
+      renderErrorState(lastProdukError);
+    } else {
+      renderSkeleton();
+      renderQuickChips();
+    }
+    if (lastSyncState) setSyncStatus(lastSyncState.state, lastSyncState.timeLabel);
+  } else if (pageKey === 'unit-usaha') {
+    renderUnitUsaha();
+  } else if (pageKey === 'pengelola') {
+    renderPengelola();
+  } else if (pageKey === 'informasi') {
+    renderInformasiTabs();
+  } else if (pageKey === 'kelola') {
+    ['kasirTanggal', 'restockTanggal', 'opnameTanggal'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && !el.value) el.value = todayStr;
+    });
+    applyProdukOptions();
+    renderCariKasir();
+    renderCariRestock();
+    renderKelolaProdukList();
+    renderCariOpname();
+    syncOpnameSelectedBox();
+    updateCartTotalsUI();
+    updateRestockTotalsUI();
+    updateFotoPreview();
+  } else if (pageKey === 'laporan') {
+    const tglEl = document.getElementById('tglLaporan');
+    if (tglEl && !tglEl.value) tglEl.value = todayStr;
+  }
+}
+
+async function ensurePageLoaded(page) {
+  const key = normalizePageKey(page);
+  if (loadedPages.has(key)) return true;
+  if (pageLoadPromises[key]) return pageLoadPromises[key];
+
+  const target = document.getElementById(PAGE_MAP[key]);
+  if (!target) return false;
+
+  target.innerHTML = '<div class="container section-block"><div class="state-box"><p class="state-title">Memuat halaman...</p></div></div>';
+
+  pageLoadPromises[key] = (async () => {
+    try {
+      const resp = await fetch(PAGE_FILES[key], { cache: 'no-cache' });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      target.innerHTML = await resp.text();
+      loadedPages.add(key);
+      hydratePageContent(key);
+      return true;
+    } catch (err) {
+      target.innerHTML = `
+        <div class="container section-block">
+          <div class="state-box">
+            <p class="state-title">Halaman belum dapat dimuat</p>
+            <p class="state-desc">Pastikan file <strong>${esc(PAGE_FILES[key])}</strong> sudah tersedia di repository dan halaman dibuka melalui GitHub Pages atau Live Server (bukan klik dua kali file lokal).</p>
+            <button type="button" class="state-btn" onclick="reloadPage('${esc(key)}')">Coba Lagi</button>
+          </div>
+        </div>
+      `;
+      return false;
+    } finally {
+      delete pageLoadPromises[key];
+    }
+  })();
+
+  return pageLoadPromises[key];
+}
+
+async function reloadPage(pageKey) {
+  loadedPages.delete(pageKey);
+  const ok = await ensurePageLoaded(pageKey);
+  if (!ok) return;
+  if (pageKey === 'produk' && !hasLoadedProduk) muatProduk();
+  if (pageKey === 'kelola') { muatProduk(); muatRiwayatStokKelola(); }
+  if (pageKey === 'laporan') muatLaporan();
+}
+
+// ---- ROUTING & NAVIGASI ----
+async function navigateTo(page, opts) {
   if (page === 'kasir' || page === 'kelola') return pilihMenu('kasir');
   if (page === 'laporan') return pilihMenu('laporan');
   if (!PAGE_MAP[page]) page = 'beranda';
@@ -506,7 +625,8 @@ function navigateTo(page, opts) {
     const el = document.getElementById(id);
     if (el) el.classList.add('hidden');
   });
-  document.getElementById(PAGE_MAP[page]).classList.remove('hidden');
+  const activeEl = document.getElementById(PAGE_MAP[page]);
+  if (activeEl) activeEl.classList.remove('hidden');
 
   document.querySelectorAll('.hnav-link').forEach(a => {
     const active = a.getAttribute('data-page') === page;
@@ -528,21 +648,27 @@ function navigateTo(page, opts) {
   }
   if (!opts || !opts.keepScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
 
-  if (page === 'produk' && !hasLoadedProduk) muatProduk();
+  await ensurePageLoaded(page);
+  if (page === 'produk' && !hasLoadedProduk && !(opts && opts.skipFetch)) muatProduk();
 }
 
-function showAdminPanel(jenis) {
+async function showAdminPanel(jenis) {
   Object.values(PAGE_MAP).forEach(id => {
     const el = document.getElementById(id);
     if (el) el.classList.add('hidden');
   });
-  document.getElementById(jenis === 'kasir' ? 'tab-kelola' : 'tab-laporan').classList.remove('hidden');
+  const routeKey = jenis === 'kasir' ? 'kelola' : 'laporan';
+  const activeEl = document.getElementById(PAGE_MAP[routeKey]);
+  if (activeEl) activeEl.classList.remove('hidden');
   document.querySelectorAll('.hnav-link').forEach(a => a.classList.remove('active'));
   document.querySelectorAll('.bnav-item').forEach(b => b.classList.remove('active'));
-  currentRoute = jenis === 'kasir' ? 'kelola' : 'laporan';
+  currentRoute = routeKey;
   hideNotif();
   if (window.location.hash !== '#' + currentRoute) history.pushState(null, '', '#' + currentRoute);
   window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  const ok = await ensurePageLoaded(routeKey);
+  if (!ok) return;
 
   if (jenis === 'kasir') {
     muatProduk();
@@ -556,13 +682,20 @@ function scrollToKontak() {
   document.getElementById('siteFooter').scrollIntoView({ behavior: 'smooth' });
 }
 
-function navigateToCategory(kat) {
+async function navigateToCategory(kat) {
   quickStockOnly = false;
-  document.getElementById('cariProduk').value = '';
-  document.getElementById('filterKat').value = kat;
-  document.getElementById('sortProduk').value = '';
+  pendingCategoryFilter = kat;
+  await navigateTo('produk');
+  const cariEl = document.getElementById('cariProduk');
+  const katEl = document.getElementById('filterKat');
+  const sortEl = document.getElementById('sortProduk');
+  if (cariEl) cariEl.value = '';
+  if (sortEl) sortEl.value = '';
+  if (katEl && [...katEl.options].some(o => o.value === kat)) {
+    katEl.value = kat;
+    pendingCategoryFilter = '';
+  }
   updateFilterControls();
-  navigateTo('produk');
   renderKatalog(true);
 }
 
@@ -995,8 +1128,9 @@ function renderBerandaDynamic() {
 
 function renderQuickChips() {
   const wrap = document.getElementById('catalogChips');
-  if (!wrap) return;
-  const activeKat = document.getElementById('filterKat').value;
+  const filterKatEl = document.getElementById('filterKat');
+  if (!wrap || !filterKatEl) return;
+  const activeKat = filterKatEl.value;
   const katSet = [...new Set(allProduk.map(p => String(p.kategori || 'Non Subsidi').trim()))];
   const baseKats = katSet.length ? katSet : ['Subsidi', 'Non Subsidi'];
 
@@ -1009,14 +1143,15 @@ function renderQuickChips() {
 }
 
 function selectQuickChip(val) {
+  const filterKatEl = document.getElementById('filterKat');
   if (val === 'all') {
     quickStockOnly = false;
-    document.getElementById('filterKat').value = '';
+    if (filterKatEl) filterKatEl.value = '';
   } else if (val === '__avail__') {
     quickStockOnly = !quickStockOnly;
   } else {
     quickStockOnly = false;
-    document.getElementById('filterKat').value = val;
+    if (filterKatEl) filterKatEl.value = val;
   }
   updateFilterControls();
   renderKatalog(true);
@@ -1024,8 +1159,11 @@ function selectQuickChip(val) {
 
 function renderSkeleton() {
   const grid = document.getElementById('katalog-grid');
-  document.getElementById('katalogInfo').textContent = 'Memuat daftar produk...';
-  document.getElementById('pagination').classList.add('hidden');
+  const infoEl = document.getElementById('katalogInfo');
+  const pagEl = document.getElementById('pagination');
+  if (infoEl) infoEl.textContent = 'Memuat daftar produk...';
+  if (pagEl) pagEl.classList.add('hidden');
+  if (!grid) return;
   grid.setAttribute('aria-busy', 'true');
   grid.innerHTML = Array.from({ length: 8 }, () => `
     <div class="skeleton-card" aria-hidden="true">
@@ -1041,21 +1179,56 @@ function renderSkeleton() {
 }
 
 function renderErrorState(detail) {
-  document.getElementById('katalogInfo').textContent = 'Gagal memuat produk';
-  document.getElementById('pagination').classList.add('hidden');
-  const grid = document.getElementById('katalog-grid');
-  grid.setAttribute('aria-busy', 'false');
-  grid.innerHTML = `
+  const errHtml = `
     <div class="state-box">
       <p class="state-title">Data produk belum dapat dimuat</p>
       <p class="state-desc">${esc(detail || 'Terjadi gangguan koneksi saat mengambil data dari spreadsheet.')}</p>
       <button type="button" class="state-btn" onclick="muatProduk()">Coba Lagi</button>
     </div>
   `;
+  const infoEl = document.getElementById('katalogInfo');
+  const pagEl = document.getElementById('pagination');
+  const grid = document.getElementById('katalog-grid');
+  if (infoEl) infoEl.textContent = 'Gagal memuat produk';
+  if (pagEl) pagEl.classList.add('hidden');
+  if (grid) {
+    grid.setAttribute('aria-busy', 'false');
+    grid.innerHTML = errHtml;
+  }
   const bp = document.getElementById('berandaProdukGrid');
   if (bp) {
     bp.setAttribute('aria-busy', 'false');
-    bp.innerHTML = grid.innerHTML;
+    bp.innerHTML = errHtml;
+  }
+}
+
+function applyProdukOptions() {
+  const katSet = [...new Set(allProduk.map(p => String(p.kategori || 'Non Subsidi').trim()))];
+  const katOptions = '<option value="">Semua Kategori</option>' + katSet.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
+
+  const filterKatEl = document.getElementById('filterKat');
+  if (filterKatEl) {
+    const prevKat = filterKatEl.value;
+    filterKatEl.innerHTML = katOptions;
+    if (pendingCategoryFilter && katSet.includes(pendingCategoryFilter)) {
+      filterKatEl.value = pendingCategoryFilter;
+      pendingCategoryFilter = '';
+    } else if (prevKat && katSet.includes(prevKat)) {
+      filterKatEl.value = prevKat;
+    }
+  }
+
+  const kasirKatEl = document.getElementById('kasirKatFilter');
+  if (kasirKatEl) {
+    const prevKasirKat = kasirKatEl.value;
+    kasirKatEl.innerHTML = katOptions;
+    if (prevKasirKat && katSet.includes(prevKasirKat)) kasirKatEl.value = prevKasirKat;
+  }
+
+  const datalistEl = document.getElementById('katDatalist');
+  if (datalistEl) {
+    const mergedKats = [...new Set(['Subsidi', 'Non Subsidi', ...katSet])];
+    datalistEl.innerHTML = mergedKats.map(k => `<option value="${esc(k)}"></option>`).join('');
   }
 }
 
@@ -1063,22 +1236,7 @@ function applyProdukData(data) {
   allProduk = Array.isArray(data) ? data : [];
   lastProdukSignature = JSON.stringify(allProduk);
 
-  const katSet = [...new Set(allProduk.map(p => String(p.kategori || 'Non Subsidi').trim()))];
-  const katOptions = '<option value="">Semua Kategori</option>' + katSet.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
-
-  const filterKatEl = document.getElementById('filterKat');
-  const prevKat = filterKatEl.value;
-  filterKatEl.innerHTML = katOptions;
-  if (prevKat && katSet.includes(prevKat)) filterKatEl.value = prevKat;
-
-  const kasirKatEl = document.getElementById('kasirKatFilter');
-  const prevKasirKat = kasirKatEl.value;
-  kasirKatEl.innerHTML = katOptions;
-  if (prevKasirKat && katSet.includes(prevKasirKat)) kasirKatEl.value = prevKasirKat;
-
-  const mergedKats = [...new Set(['Subsidi', 'Non Subsidi', ...katSet])];
-  document.getElementById('katDatalist').innerHTML = mergedKats.map(k => `<option value="${esc(k)}"></option>`).join('');
-
+  applyProdukOptions();
   updateFilterControls();
   renderBerandaDynamic();
   renderUnitUsaha();
@@ -1095,6 +1253,7 @@ async function muatProduk() {
     const cached = readProdukCache();
     if (cached) {
       hasLoadedProduk = true;
+      lastProdukError = '';
       lastProdukSavedAt = cached.savedAt;
       applyProdukData(cached.data);
       setSyncStatus('syncing', formatSyncTime(cached.savedAt));
@@ -1114,6 +1273,7 @@ async function muatProduk() {
     const now = Date.now();
     const changed = !hasLoadedProduk || JSON.stringify(data) !== lastProdukSignature;
     hasLoadedProduk = true;
+    lastProdukError = '';
     lastProdukSavedAt = now;
     writeProdukCache(data, now);
     if (changed) applyProdukData(data);
@@ -1121,8 +1281,9 @@ async function muatProduk() {
   } catch (err) {
     if (reqId !== produkFetchSeq) return;
     if (!hasLoadedProduk) {
+      lastProdukError = (err && err.message) || '';
       setSyncStatus('clear');
-      renderErrorState((err && err.message) || '');
+      renderErrorState(lastProdukError);
     } else {
       setSyncStatus('offline', formatSyncTime(lastProdukSavedAt));
     }
@@ -1130,11 +1291,17 @@ async function muatProduk() {
 }
 
 function updateFilterControls() {
-  const q = document.getElementById('cariProduk').value.trim();
-  const kat = document.getElementById('filterKat').value;
-  const sort = document.getElementById('sortProduk').value;
-  document.getElementById('clearSearchBtn').classList.toggle('hidden', !q);
-  document.getElementById('btnResetFilter').disabled = !(q || kat || sort || quickStockOnly);
+  const cariEl = document.getElementById('cariProduk');
+  const katEl = document.getElementById('filterKat');
+  const sortEl = document.getElementById('sortProduk');
+  const clearBtn = document.getElementById('clearSearchBtn');
+  const resetBtn = document.getElementById('btnResetFilter');
+  if (!cariEl || !katEl || !sortEl) return;
+  const q = cariEl.value.trim();
+  const kat = katEl.value;
+  const sort = sortEl.value;
+  if (clearBtn) clearBtn.classList.toggle('hidden', !q);
+  if (resetBtn) resetBtn.disabled = !(q || kat || sort || quickStockOnly);
   renderQuickChips();
 }
 
@@ -1145,6 +1312,7 @@ function onFilterChange() {
 
 function clearSearch() {
   const input = document.getElementById('cariProduk');
+  if (!input) return;
   input.value = '';
   input.focus();
   onFilterChange();
@@ -1152,18 +1320,30 @@ function clearSearch() {
 
 function resetFilter() {
   quickStockOnly = false;
-  document.getElementById('cariProduk').value = '';
-  document.getElementById('filterKat').value = '';
-  document.getElementById('sortProduk').value = '';
+  pendingCategoryFilter = '';
+  const cariEl = document.getElementById('cariProduk');
+  const katEl = document.getElementById('filterKat');
+  const sortEl = document.getElementById('sortProduk');
+  if (cariEl) cariEl.value = '';
+  if (katEl) katEl.value = '';
+  if (sortEl) sortEl.value = '';
   updateFilterControls();
   renderKatalog(true);
 }
 
 function renderKatalog(resetPage) {
   if (resetPage) currentPage = 1;
-  const q = document.getElementById('cariProduk').value.trim().toLowerCase();
-  const kat = document.getElementById('filterKat').value;
-  const sort = document.getElementById('sortProduk').value;
+  const cariEl = document.getElementById('cariProduk');
+  const katEl = document.getElementById('filterKat');
+  const sortEl = document.getElementById('sortProduk');
+  const grid = document.getElementById('katalog-grid');
+  const pagEl = document.getElementById('pagination');
+  const infoEl = document.getElementById('katalogInfo');
+  if (!grid || !pagEl || !infoEl || !cariEl || !katEl || !sortEl) return;
+
+  const q = cariEl.value.trim().toLowerCase();
+  const kat = katEl.value;
+  const sort = sortEl.value;
   const hasActiveFilter = Boolean(q || kat || sort || quickStockOnly);
 
   let filtered = allProduk.filter(p => {
@@ -1184,9 +1364,6 @@ function renderKatalog(resetPage) {
     return 0;
   });
 
-  const grid = document.getElementById('katalog-grid');
-  const pagEl = document.getElementById('pagination');
-  const infoEl = document.getElementById('katalogInfo');
   grid.setAttribute('aria-busy', 'false');
 
   if (!filtered.length) {
@@ -1225,6 +1402,7 @@ function getPageItems(current, total) {
 
 function renderPagination(totalPages) {
   const pagEl = document.getElementById('pagination');
+  if (!pagEl) return;
   if (totalPages <= 1) {
     pagEl.classList.add('hidden');
     pagEl.innerHTML = '';
@@ -1253,10 +1431,13 @@ function gantiHalaman(page) {
 // ---- SUB-MENU KELOLA ----
 function pilihSubKelola(sub) {
   ['penjualan', 'restock', 'produk', 'opname'].forEach(t => {
-    document.getElementById('sub-' + t).classList.toggle('hidden', sub !== t);
+    const panel = document.getElementById('sub-' + t);
     const btn = document.getElementById('subbtn-' + t);
-    btn.classList.toggle('active', sub === t);
-    btn.setAttribute('aria-selected', sub === t ? 'true' : 'false');
+    if (panel) panel.classList.toggle('hidden', sub !== t);
+    if (btn) {
+      btn.classList.toggle('active', sub === t);
+      btn.setAttribute('aria-selected', sub === t ? 'true' : 'false');
+    }
   });
   hideNotif();
   resetIdleTimer();
@@ -1275,12 +1456,14 @@ async function muatRiwayatStokKelola() {
     renderRiwayatListHTML('kelolaRiwayatStokList', riwayatKelola.slice(0, 10), 'Belum ada riwayat stok barang masuk atau penyesuaian.');
     renderRiwayatListHTML('opnameRiwayatList', riwayatKelola.filter(x => String(x.keterangan || '').startsWith('[OPNAME]')).slice(0, 10), 'Belum ada riwayat stok opname tercatat.');
   } catch (err) {
-    document.getElementById('kelolaRiwayatStokList').innerHTML = '<div class="muted-note">Gagal memuat riwayat terbaru.</div>';
+    const listEl = document.getElementById('kelolaRiwayatStokList');
+    if (listEl) listEl.innerHTML = '<div class="muted-note">Gagal memuat riwayat terbaru.</div>';
   }
 }
 
 function renderRiwayatListHTML(elId, items, emptyMsg) {
   const el = document.getElementById(elId);
+  if (!el) return;
   if (!items || !items.length) { el.innerHTML = `<div class="muted-note">${esc(emptyMsg)}</div>`; return; }
   el.innerHTML = items.map(s => {
     const meta = [formatTanggalID(s.tanggal) + ' ' + s.waktu, s.stokSebelum + ' → ' + s.stokSesudah];
@@ -1300,8 +1483,14 @@ function renderRiwayatListHTML(elId, items, emptyMsg) {
 
 // KELOLA 1: PENJUALAN
 function renderCariKasir() {
-  const q = (document.getElementById('kasirCari').value || '').toLowerCase().trim();
-  const kat = document.getElementById('kasirKatFilter').value;
+  const cariEl = document.getElementById('kasirCari');
+  const katEl = document.getElementById('kasirKatFilter');
+  const countEl = document.getElementById('kasirCountMeta');
+  const box = document.getElementById('kasirHasilCari');
+  if (!cariEl || !katEl || !countEl || !box) return;
+
+  const q = (cariEl.value || '').toLowerCase().trim();
+  const kat = katEl.value;
   const allMatched = allProduk
     .filter(p => {
       const k = String(p.kategori || 'Non Subsidi').trim();
@@ -1310,8 +1499,7 @@ function renderCariKasir() {
     })
     .sort((a, b) => (isSubsidiCat(a.kategori) ? 0 : 1) - (isSubsidiCat(b.kategori) ? 0 : 1) || String(a.nama || '').localeCompare(String(b.nama || '')));
   kasirMatches = allMatched.slice(0, 40);
-  document.getElementById('kasirCountMeta').textContent = allMatched.length ? `Menampilkan ${kasirMatches.length} dari ${allMatched.length} produk` : '0 produk cocok';
-  const box = document.getElementById('kasirHasilCari');
+  countEl.textContent = allMatched.length ? `Menampilkan ${kasirMatches.length} dari ${allMatched.length} produk` : '0 produk cocok';
   box.innerHTML = kasirMatches.length ? kasirMatches.map((p, idx) => `
     <div class="sr-item">
       <div class="sr-info">
@@ -1337,11 +1525,14 @@ function tambahKeKeranjangByIdx(idx) {
 }
 
 function updateCartTotalsUI() {
+  const totalEl = document.getElementById('cartTotal');
+  const clearBtn = document.getElementById('btnKosongkanCart');
+  const btn = document.getElementById('btnSimpanJual');
+  if (!totalEl || !clearBtn || !btn) return;
   let grand = 0, totalItem = 0;
   cart.forEach(it => { const q = Number(it.qty) || 0; grand += it.harga * q; totalItem += q; });
-  document.getElementById('cartTotal').textContent = rp(grand);
-  document.getElementById('btnKosongkanCart').disabled = !cart.length;
-  const btn = document.getElementById('btnSimpanJual');
+  totalEl.textContent = rp(grand);
+  clearBtn.disabled = !cart.length;
   btn.disabled = !cart.length || totalItem <= 0;
   btn.textContent = cart.length ? `Simpan Penjualan (${totalItem} item)` : 'Simpan Penjualan';
 }
@@ -1388,6 +1579,7 @@ function kosongkanCart() { if (cart.length) { cart = []; renderKeranjang(); } }
 
 function renderKeranjang() {
   const el = document.getElementById('cartList');
+  if (!el) return;
   if (!cart.length) { el.textContent = 'Belum ada produk dipilih.'; return updateCartTotalsUI(); }
   el.innerHTML = cart.map((it, idx) => `
     <div class="cart-item">
@@ -1436,7 +1628,12 @@ async function simpanJual() {
 
 // KELOLA 2: STOK MASUK
 function renderCariRestock() {
-  const q = (document.getElementById('restockCari').value || '').toLowerCase().trim();
+  const cariEl = document.getElementById('restockCari');
+  const countEl = document.getElementById('restockCountMeta');
+  const box = document.getElementById('restockHasilCari');
+  if (!cariEl || !countEl || !box) return;
+
+  const q = (cariEl.value || '').toLowerCase().trim();
   const allMatched = allProduk
     .filter(p => `${p.nama || ''} ${p.id || ''} ${p.kategori || ''}`.toLowerCase().includes(q))
     .sort((a, b) => {
@@ -1445,8 +1642,8 @@ function renderCariRestock() {
       return aP - bP || (isSubsidiCat(a.kategori) ? 0 : 1) - (isSubsidiCat(b.kategori) ? 0 : 1) || String(a.nama || '').localeCompare(String(b.nama || ''));
     });
   restockMatches = allMatched.slice(0, 40);
-  document.getElementById('restockCountMeta').textContent = allMatched.length ? `Menampilkan ${restockMatches.length} dari ${allMatched.length} produk (stok tipis/habis di atas)` : '0 produk cocok';
-  document.getElementById('restockHasilCari').innerHTML = restockMatches.length ? restockMatches.map((p, idx) => `
+  countEl.textContent = allMatched.length ? `Menampilkan ${restockMatches.length} dari ${allMatched.length} produk (stok tipis/habis di atas)` : '0 produk cocok';
+  box.innerHTML = restockMatches.length ? restockMatches.map((p, idx) => `
     <div class="sr-item">
       <div class="sr-info">
         <div class="sr-title">${esc(p.nama)}</div>
@@ -1467,11 +1664,14 @@ function tambahRestockByIdx(idx) {
 }
 
 function updateRestockTotalsUI() {
+  const sumEl = document.getElementById('restockCartSummary');
+  const clearBtn = document.getElementById('btnKosongkanRestock');
+  const btn = document.getElementById('btnSimpanRestock');
+  if (!sumEl || !clearBtn || !btn) return;
   let totalUnit = 0;
   restockCart.forEach(it => totalUnit += (Number(it.qty) || 0));
-  document.getElementById('restockCartSummary').textContent = totalUnit + ' unit';
-  document.getElementById('btnKosongkanRestock').disabled = !restockCart.length;
-  const btn = document.getElementById('btnSimpanRestock');
+  sumEl.textContent = totalUnit + ' unit';
+  clearBtn.disabled = !restockCart.length;
   btn.disabled = !restockCart.length || totalUnit <= 0;
   btn.textContent = restockCart.length ? `Simpan Stok Masuk (${restockCart.length} produk • +${totalUnit})` : 'Simpan Stok Masuk';
 }
@@ -1503,6 +1703,7 @@ function kosongkanRestockCart() { if (restockCart.length) { restockCart = []; re
 
 function renderRestockCart() {
   const el = document.getElementById('restockCartList');
+  if (!el) return;
   if (!restockCart.length) { el.textContent = 'Belum ada produk dipilih.'; return updateRestockTotalsUI(); }
   el.innerHTML = restockCart.map((it, idx) => `
     <div class="cart-item">
@@ -1549,8 +1750,11 @@ async function simpanRestockMulti() {
 
 // KELOLA 3: KELOLA PRODUK
 function updateFotoPreview() {
-  const url = safeUrl(document.getElementById('prodFoto').value.trim());
-  document.getElementById('prodFotoPreview').innerHTML = url ? `<img src="${esc(url)}" alt="Pratinjau foto" onerror="handleMiniImgError(this)">` : PLACEHOLDER_SVG;
+  const inp = document.getElementById('prodFoto');
+  const prev = document.getElementById('prodFotoPreview');
+  if (!inp || !prev) return;
+  const url = safeUrl(inp.value.trim());
+  prev.innerHTML = url ? `<img src="${esc(url)}" alt="Pratinjau foto" onerror="handleMiniImgError(this)">` : PLACEHOLDER_SVG;
 }
 
 function resetFormProduk() {
@@ -1654,12 +1858,16 @@ async function hapusProdukByIdx(idx) {
 }
 
 function renderKelolaProdukList() {
-  const q = (document.getElementById('kelolaProdCari').value || '').toLowerCase().trim();
+  const cariEl = document.getElementById('kelolaProdCari');
+  const countEl = document.getElementById('kelolaProdCount');
+  const box = document.getElementById('kelolaProdList');
+  if (!cariEl || !countEl || !box) return;
+
+  const q = (cariEl.value || '').toLowerCase().trim();
   kelolaProdMatches = allProduk
     .filter(p => `${p.nama || ''} ${p.id || ''} ${p.kategori || ''}`.toLowerCase().includes(q))
     .sort((a, b) => (isSubsidiCat(a.kategori) ? 0 : 1) - (isSubsidiCat(b.kategori) ? 0 : 1) || String(a.nama || '').localeCompare(String(b.nama || '')));
-  document.getElementById('kelolaProdCount').textContent = kelolaProdMatches.length + ' produk';
-  const box = document.getElementById('kelolaProdList');
+  countEl.textContent = kelolaProdMatches.length + ' produk';
   if (!kelolaProdMatches.length) { box.innerHTML = '<div class="muted-note">Produk tidak ditemukan.</div>'; return; }
   box.innerHTML = kelolaProdMatches.map((p, idx) => {
     const f = safeUrl(p.foto);
@@ -1688,13 +1896,18 @@ function renderKelolaProdukList() {
 
 // KELOLA 4: STOK OPNAME
 function renderCariOpname() {
-  const q = (document.getElementById('opnameCari').value || '').toLowerCase().trim();
+  const cariEl = document.getElementById('opnameCari');
+  const countEl = document.getElementById('opnameCountMeta');
+  const box = document.getElementById('opnameHasilCari');
+  if (!cariEl || !countEl || !box) return;
+
+  const q = (cariEl.value || '').toLowerCase().trim();
   const allMatched = allProduk
     .filter(p => `${p.nama || ''} ${p.id || ''} ${p.kategori || ''}`.toLowerCase().includes(q))
     .sort((a, b) => (isSubsidiCat(a.kategori) ? 0 : 1) - (isSubsidiCat(b.kategori) ? 0 : 1) || String(a.nama || '').localeCompare(String(b.nama || '')));
   opnameMatches = allMatched.slice(0, 40);
-  document.getElementById('opnameCountMeta').textContent = allMatched.length ? `Menampilkan ${opnameMatches.length} dari ${allMatched.length} produk` : '0 produk cocok';
-  document.getElementById('opnameHasilCari').innerHTML = opnameMatches.length ? opnameMatches.map((p, idx) => `
+  countEl.textContent = allMatched.length ? `Menampilkan ${opnameMatches.length} dari ${allMatched.length} produk` : '0 produk cocok';
+  box.innerHTML = opnameMatches.length ? opnameMatches.map((p, idx) => `
     <div class="sr-item">
       <div class="sr-info"><div class="sr-title">${esc(p.nama)}</div><div class="sr-sub"><span>${esc(p.id)}</span>${stokPillHtml(p.stok, true)}</div></div>
       <button type="button" class="sr-btn secondary" onclick="pilihProdukOpnameByIdx(${idx})">Pilih</button>
@@ -1713,10 +1926,12 @@ function pilihProdukOpnameByIdx(idx) {
 
 function syncOpnameSelectedBox() {
   const box = document.getElementById('opnameSelectedBox');
+  const info = document.getElementById('opnameSelectedInfo');
+  if (!box || !info) return;
   const p = allProduk.find(x => x.id === opnameSelectedId);
   if (!p) return box.classList.add('hidden');
   box.classList.remove('hidden');
-  document.getElementById('opnameSelectedInfo').innerHTML = `<strong style="font-size:14px;">${esc(p.nama)}</strong><div class="sr-sub"><span>ID: ${esc(p.id)}</span><span>Stok sistem: <strong>${p.stok}</strong></span></div>`;
+  info.innerHTML = `<strong style="font-size:14px;">${esc(p.nama)}</strong><div class="sr-sub"><span>ID: ${esc(p.id)}</span><span>Stok sistem: <strong>${p.stok}</strong></span></div>`;
   updateOpnamePreview();
 }
 
@@ -1724,7 +1939,9 @@ function updateOpnamePreview() {
   const p = allProduk.find(x => x.id === opnameSelectedId);
   const prevEl = document.getElementById('opnamePreview');
   const btn = document.getElementById('btnSimpanOpname');
-  const raw = document.getElementById('opnameFisik').value;
+  const inp = document.getElementById('opnameFisik');
+  if (!prevEl || !btn || !inp) return;
+  const raw = inp.value;
   if (!p || raw === '') { prevEl.innerHTML = '<span class="preview-pill neutral">Masukkan jumlah stok fisik aktual</span>'; btn.disabled = true; return; }
   const fisik = parseInt(raw, 10);
   if (Number.isNaN(fisik) || fisik < 0) { prevEl.innerHTML = '<span class="preview-pill minus">Angka harus 0 atau lebih</span>'; btn.disabled = true; return; }
@@ -1854,9 +2071,14 @@ const barValueLabelPlugin = {
 };
 
 async function muatLaporan() {
-  const tgl = document.getElementById('tglLaporan').value || getLocalTodayStr();
-  const rentang = document.getElementById('rentangGrafik').value;
-  document.getElementById('lap-list').textContent = 'Memuat data laporan...';
+  const tglEl = document.getElementById('tglLaporan');
+  const rentangEl = document.getElementById('rentangGrafik');
+  const listEl = document.getElementById('lap-list');
+  if (!tglEl || !rentangEl || !listEl) return;
+
+  const tgl = tglEl.value || getLocalTodayStr();
+  const rentang = rentangEl.value;
+  listEl.textContent = 'Memuat data laporan...';
   try {
     const r = await apiPost('getLaporan', { targetDate: tgl, rentang, pin: pinLaporan });
     if (!r || !r.ok) {
@@ -1884,7 +2106,7 @@ async function muatLaporan() {
     renderStokAlert(r.stokAlert);
     renderRiwayatListHTML('riwayatStokList', r.riwayatStok, 'Belum ada riwayat stok barang masuk atau penyesuaian.');
   } catch (err) {
-    document.getElementById('lap-list').textContent = 'Gagal memuat laporan. Klik Refresh untuk mencoba lagi.';
+    listEl.textContent = 'Gagal memuat laporan. Klik Refresh untuk mencoba lagi.';
     showNotif((err && err.message) || 'Gagal mengambil data laporan.', 'error');
   }
 }
@@ -1892,6 +2114,7 @@ async function muatLaporan() {
 function renderGrafikOmzet(c) {
   const canvas = document.getElementById('chartOmzet');
   const emptyEl = document.getElementById('chartOmzetEmpty');
+  if (!canvas || !emptyEl) return;
   if (typeof Chart === 'undefined') {
     canvas.classList.add('hidden');
     emptyEl.textContent = 'Library grafik sedang dimuat. Silakan klik Refresh.';
@@ -1924,6 +2147,7 @@ function renderTopProduk(topProduk, rangeLabel) {
   const canvas = document.getElementById('chartTop');
   const emptyEl = document.getElementById('chartTopEmpty');
   const listEl = document.getElementById('topProdukList');
+  if (!box || !canvas || !emptyEl || !listEl) return;
   if (!topProduk || !topProduk.length) {
     if (chartTopInst) { chartTopInst.destroy(); chartTopInst = null; }
     box.classList.add('hidden');
@@ -1952,6 +2176,7 @@ function renderTopProduk(topProduk, rangeLabel) {
 
 function renderRincianTransaksi(transaksi, tglID) {
   const el = document.getElementById('lap-list');
+  if (!el) return;
   if (!transaksi || !transaksi.length) { el.innerHTML = `<div class="muted-note">Belum ada penjualan tercatat pada ${esc(tglID)}.</div>`; return; }
   el.innerHTML = transaksi.map((t, idx) => `
     <div class="trx-item">
@@ -1970,6 +2195,7 @@ function renderRincianTransaksi(transaksi, tglID) {
 function renderStokAlert(items) {
   const chip = document.getElementById('stokAlertCount');
   const el = document.getElementById('stokAlertList');
+  if (!chip || !el) return;
   if (!items || !items.length) {
     chip.textContent = 'Aman';
     chip.className = 'count-chip ok';
@@ -2011,27 +2237,12 @@ hydrateIcons();
 updateStatusToko();
 setInterval(updateStatusToko, 60000);
 document.getElementById('footerYear').textContent = String(new Date().getFullYear());
-
-renderUnitUsaha();
-renderPengelola();
-renderInformasiTabs();
-renderBerandaDynamic();
-updateFilterControls();
-updateCartTotalsUI();
-updateRestockTotalsUI();
-updateFotoPreview();
 syncAdminSessionUI();
 
-const todayStr = getLocalTodayStr();
-['tglLaporan', 'kasirTanggal', 'restockTanggal', 'opnameTanggal'].forEach(id => {
-  document.getElementById(id).value = todayStr;
-});
-
 const initialHash = window.location.hash.replace('#', '').trim();
-if (initialHash && ['beranda', 'profil', 'produk', 'unit-usaha', 'pengelola', 'informasi'].includes(initialHash)) {
-  navigateTo(initialHash, { skipHash: true, keepScroll: true });
-} else {
-  navigateTo('beranda', { skipHash: true, keepScroll: true });
-}
+const startPage = (initialHash && ['beranda', 'profil', 'produk', 'unit-usaha', 'pengelola', 'informasi'].includes(initialHash))
+  ? initialHash
+  : 'beranda';
 
+navigateTo(startPage, { skipHash: true, keepScroll: true, skipFetch: true });
 muatProduk();
