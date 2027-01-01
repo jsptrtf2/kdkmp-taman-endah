@@ -2265,3 +2265,8 @@ button.secondary-btn { height: 44px; padding: 0 18px; border: 1px solid var(--bo
     grid-template-columns: 1fr;
   }
 }
+
+.sf-bottom {
+  justify-content: center;
+  text-align: center;
+}
